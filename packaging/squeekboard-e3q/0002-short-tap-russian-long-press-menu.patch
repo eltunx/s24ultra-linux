@@ -1,0 +1,174 @@
+diff --git a/src/keyboard.rs b/src/keyboard.rs
+index 40a9838..b92979d 100644
+--- a/src/keyboard.rs
++++ b/src/keyboard.rs
+@@ -70,6 +70,8 @@ pub struct Key {
+ #[derive(Debug, Clone)]
+ pub struct KeyState {
+     pub pressed: PressType,
++    /// Wayland event timestamp when this button was pressed.
++    pub pressed_at: u32,
+ }
+ 
+ impl KeyState {
+diff --git a/src/layout.rs b/src/layout.rs
+index 75a5c94..3938628 100644
+--- a/src/layout.rs
++++ b/src/layout.rs
+@@ -690,7 +690,10 @@ enum Presence {
+     Present,
+ }
+ 
+-static RELEASED: KeyState = KeyState { pressed: PressType::Released };
++static RELEASED: KeyState = KeyState {
++    pressed: PressType::Released,
++    pressed_at: 0,
++};
+ 
+ impl ActiveButtons {
+     fn insert(&mut self, button: ButtonPosition, state: KeyState) -> Presence {
+@@ -1142,7 +1145,7 @@ mod seat {
+     
+         // Update state
+         let find = layout.state.active_buttons.get(button_pos);
+-        if let KeyState { pressed: PressType::Pressed } = find {
++        if let KeyState { pressed: PressType::Pressed, .. } = find {
+             log_print!(
+                 logging::Level::Bug,
+                 "Button {:?} was already pressed", button_pos,
+@@ -1150,7 +1153,10 @@ mod seat {
+         } else {
+             layout.state.active_buttons.insert(
+                 button_pos.clone(),
+-                KeyState { pressed: PressType::Pressed },
++                KeyState {
++                    pressed: PressType::Pressed,
++                    pressed_at: time.0,
++                },
+             );
+         }
+     }
+@@ -1160,6 +1166,7 @@ mod seat {
+         submission: &mut Submission,
+         ui: Option<&UIBackend>,
+         time: Timestamp,
++        held_ms: u32,
+         // TODO: intermediate measure:
+         // passing state conditionally because it's only used for popover.
+         // Eventually, it should be used for sumitting button events,
+@@ -1190,24 +1197,34 @@ mod seat {
+                 }
+             }
+             // only show when UI is present
+-            Action::ShowPreferences => if let Some(ui) = &ui {
+-                // only show when layout manager is available
+-                if let Some((manager, app_state)) = manager {
+-                    let place = shape.find_button_place(button_pos);
+-
+-                    if let Some((position, button)) = place {
+-                        let bounds = c::Bounds {
+-                            x: position.x,
+-                            y: position.y,
+-                            width: button.size.width,
+-                            height: button.size.height,
+-                        };
+-                        popover::show(
+-                            ui.keyboard,
+-                            ui.widget_to_layout.reverse_bounds(bounds),
+-                            manager,
+-                            app_state,
+-                        );
++            Action::ShowPreferences => {
++                // A short press toggles only the two everyday layouts. Holding
++                // the key opens the complete layout chooser. If either layout
++                // is not configured, a short press opens the chooser as a
++                // useful fallback.
++                let open_layout_chooser = held_ms >= 550
++                    || !popover::toggle_us_ru();
++                if open_layout_chooser {
++                    if let Some(ui) = &ui {
++                        // only show when layout manager is available
++                        if let Some((manager, app_state)) = manager {
++                            let place = shape.find_button_place(button_pos);
++
++                            if let Some((position, button)) = place {
++                                let bounds = c::Bounds {
++                                    x: position.x,
++                                    y: position.y,
++                                    width: button.size.width,
++                                    height: button.size.height,
++                                };
++                                popover::show(
++                                    ui.keyboard,
++                                    ui.widget_to_layout.reverse_bounds(bounds),
++                                    manager,
++                                    app_state,
++                                );
++                            }
++                        }
+                     }
+                 }
+             },
+@@ -1234,12 +1251,16 @@ mod seat {
+         manager: Option<(&actors::popover::State, receiver::State)>,
+         button_pos: &ButtonPosition,
+     ) {
+-        // Send events
++        // Send events. Wayland timestamps are wrapping 32-bit millisecond
++        // values, so wrapping_sub also handles their eventual rollover.
++        let pressed_at = layout.state.active_buttons.get(button_pos).pressed_at;
++        let held_ms = time.0.wrapping_sub(pressed_at);
+         let action = handle_release_key_cleaner(
+             &layout.shape,
+             submission,
+             ui,
+             time,
++            held_ms,
+             manager,
+             button_pos,
+         );
+diff --git a/src/popover.rs b/src/popover.rs
+index 71cba64..43b5132 100644
+--- a/src/popover.rs
++++ b/src/popover.rs
+@@ -146,6 +146,40 @@ fn set_layout(kind: &str, name: &str) {
+     }
+ }
+ 
++/// Toggle the active keyboard between the configured US English and Russian
++/// XKB sources. Other sources remain available from the long-press chooser.
++pub fn toggle_us_ru() -> bool {
++    let settings = match get_settings("org.gnome.desktop.input-sources") {
++        Some(settings) => settings,
++        None => return false,
++    };
++    let sources = variants::get_tuples(settings.value("sources"));
++    let us = (String::from("xkb"), String::from("us"));
++    let ru = (String::from("xkb"), String::from("ru"));
++    if !sources.contains(&us) || !sources.contains(&ru) {
++        return false;
++    }
++
++    let current_index = settings.uint("current") as usize;
++    let current = sources.get(current_index).or_else(|| sources.first());
++    let target = if current == Some(&us) { ru } else { us };
++    let ordered = vec![target.clone()].into_iter()
++        .chain(sources.into_iter().filter(|source| source != &target))
++        .collect();
++
++    if settings.set_value(
++        "sources",
++        &variants::ArrayPairString(ordered).to_variant(),
++    ).is_err() {
++        return false;
++    }
++    if settings.set_uint("current", 0).is_err() {
++        return false;
++    }
++    settings.apply();
++    true
++}
++
+ /// A reference to what the user wants to see
+ #[derive(PartialEq, Clone, Debug)]
+ pub enum LayoutId {

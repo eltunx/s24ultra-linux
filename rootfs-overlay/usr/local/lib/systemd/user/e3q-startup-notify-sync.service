@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-2.0-only
+[Unit]
+Description=Synchronize StartupNotify settings for installed applications
+# Package transactions and generated user overrides can produce a finite burst
+# of path events. This idempotent scanner must keep running until the burst
+# settles instead of hitting systemd's default 5-start/10-second limit.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/e3q-startup-notify-sync
+
+[Install]
+WantedBy=default.target

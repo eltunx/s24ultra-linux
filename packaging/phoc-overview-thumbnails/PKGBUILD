@@ -1,0 +1,54 @@
+pkgname=phoc
+pkgver=0.59.0
+pkgrel=4
+pkgdesc='Display compositor designed for phones; e3q overview thumbnail allocation fix'
+arch=('aarch64')
+url='https://gitlab.gnome.org/World/Phosh/phoc'
+license=('GPL-3.0-or-later')
+depends=(
+  cairo dconf glib2 glibc gnome-desktop gsettings-desktop-schemas
+  hicolor-icon-theme lcms2 libdisplay-info libdrm libglvnd libgmobile
+  libinput libliftoff libxcb libxkbcommon mesa mutter pango pixman seatd
+  systemd-libs vulkan-icd-loader wayland xcb-util-errors xcb-util-renderutil
+  xcb-util-wm xorg-xwayland
+)
+makedepends=(
+  git glib2-devel glslang meson ninja pkgconf python-docutils
+  vulkan-headers wayland-protocols
+)
+source=(
+  "https://gitlab.gnome.org/World/Phosh/phoc/-/archive/v${pkgver}/phoc-v${pkgver}.tar.gz"
+  '0001-phoc-allocate-thumbnails-on-render-node.patch'
+  '0002-pin-wlroots-wrap-to-verified-commit.patch'
+)
+sha256sums=(
+  'f09336f56cd3853d04aa58d98e929c5c66a7a82d59e3ce2d575616e98c38f842'
+  'b8876993cf315acf44fb398646e07b3ffd337764ac5eed7e0fd1e6e0a16daffc'
+  '203696e8e98876169555eb3db654e182703c725800c1cd4983a33d9aceb6f080'
+)
+options=(!debug)
+
+prepare() {
+  cd "${srcdir}/phoc-v${pkgver}"
+  patch -Np1 -i "${srcdir}/0001-phoc-allocate-thumbnails-on-render-node.patch"
+  patch -Np1 -i "${srcdir}/0002-pin-wlroots-wrap-to-verified-commit.patch"
+}
+
+build() {
+  cd "${srcdir}/phoc-v${pkgver}"
+  meson setup build --prefix=/usr --libdir=lib --buildtype=plain \
+    -Dembed-wlroots=enabled \
+    -Dwlroots:default_library=static \
+    -Dxwayland=enabled \
+    -Dtests=false \
+    -Dgtk_doc=false \
+    -Dman=false \
+    -Ddtrace=disabled \
+    -Dsysprof=disabled
+  meson compile -C build
+}
+
+package() {
+  cd "${srcdir}/phoc-v${pkgver}"
+  DESTDIR="${pkgdir}" meson install -C build --skip-subprojects wlroots
+}

@@ -1,0 +1,7 @@
+NAME="Native Linux"
+PRETTY_NAME="Native Linux for Galaxy S24 Ultra"
+ID=e3q
+ID_LIKE=arch
+BUILD_ID=alpha2
+HOME_URL="https://github.com/eltunx/s24ultra-linux"
+BUG_REPORT_URL="https://github.com/eltunx/s24ultra-linux/issues"

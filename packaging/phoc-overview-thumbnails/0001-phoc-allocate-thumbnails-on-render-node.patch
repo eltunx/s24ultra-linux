@@ -1,0 +1,161 @@
+--- a/src/render.c
++++ b/src/render.c
+@@ -40,6 +40,7 @@
+ #include <wlr/util/region.h>
+ #include <wlr/util/transform.h>
+ #include <wlr/render/allocator.h>
++#include <render/allocator/gbm.h>
+ #include <GLES2/gl2.h>
+ #include <GLES2/gl2ext.h>
+ 
+@@ -48,6 +49,7 @@
+ #include <fcntl.h>
+ #include <stdbool.h>
+ #include <stdlib.h>
++#include <unistd.h>
+ #include <time.h>
+ 
+ #define COLOR_BLACK                ((struct wlr_render_color){0.0f, 0.0f, 0.0f, 1.0f})
+@@ -78,6 +80,7 @@
+   struct wlr_backend   *wlr_backend;
+   struct wlr_renderer  *wlr_renderer;
+   struct wlr_allocator *wlr_allocator;
++  struct wlr_allocator *thumbnail_allocator;
+ 
+   struct wl_listener    renderer_lost;
+   guint renderer_recreate_id;
+@@ -100,6 +103,34 @@
+ 
+ static void render_thumbnail_overlay (PhocPhoshThumbnail *thumbnail, PhocRenderContext *ctx);
+ 
++static struct wlr_allocator *
++create_thumbnail_allocator (struct wlr_renderer *renderer)
++{
++  int render_fd = wlr_renderer_get_drm_fd (renderer);
++  int allocator_fd;
++  struct wlr_allocator *allocator;
++
++  if (render_fd < 0)
++    return NULL;
++
++  allocator_fd = fcntl (render_fd, F_DUPFD_CLOEXEC, 0);
++  if (allocator_fd < 0) {
++    g_warning ("Failed to duplicate renderer DRM fd for thumbnails");
++    return NULL;
++  }
++
++  allocator = wlr_gbm_allocator_create (allocator_fd);
++  if (allocator == NULL) {
++    close (allocator_fd);
++    g_warning ("Failed to create renderer-node allocator for thumbnails");
++    return NULL;
++  }
++
++  g_debug ("Created renderer-node GBM allocator for thumbnails");
++  return allocator;
++}
++
++
+ static void
+ recreate_renderer (void *data)
+ {
+@@ -108,6 +139,7 @@
+   PhocDesktop *desktop = phoc_server_get_desktop (phoc_server_get_default ());
+   PhocOutput *output;
+   struct wlr_allocator *wlr_allocator, *old_wlr_allocator;
++  struct wlr_allocator *thumbnail_allocator, *old_thumbnail_allocator;
+   struct wlr_renderer *wlr_renderer, *old_wlr_renderer;
+   struct wlr_compositor *wlr_compositor;
+ 
+@@ -128,9 +160,13 @@
+     wlr_renderer_destroy (wlr_renderer);
+     return;
+   }
++
++  thumbnail_allocator = create_thumbnail_allocator (wlr_renderer);
++  old_thumbnail_allocator = self->thumbnail_allocator;
+ 
+   self->wlr_renderer = wlr_renderer;
+   self->wlr_allocator = wlr_allocator;
++  self->thumbnail_allocator = thumbnail_allocator;
+ 
+   wl_list_remove (&self->renderer_lost.link);
+   wl_signal_add (&self->wlr_renderer->events.lost, &self->renderer_lost);
+@@ -142,6 +178,7 @@
+     wlr_output_init_render (output->wlr_output, self->wlr_allocator, self->wlr_renderer);
+ 
+   wlr_allocator_destroy (old_wlr_allocator);
++  wlr_allocator_destroy (old_thumbnail_allocator);
+   wlr_renderer_destroy (old_wlr_renderer);
+ }
+ 
+@@ -553,6 +590,7 @@
+   int32_t width, height;
+   struct wlr_render_pass *render_pass;
+   const struct wlr_drm_format *fmt;
++  struct wlr_allocator *thumbnail_allocator;
+   struct wlr_drm_format_set fmt_set = {};
+   bool success;
+ 
+@@ -562,10 +600,12 @@
+ 
+   width = shm_buffer->width;
+   height = shm_buffer->height;
+-  wlr_drm_format_set_add (&fmt_set, DRM_FORMAT_ARGB8888, DRM_FORMAT_MOD_LINEAR);
++  thumbnail_allocator = self->thumbnail_allocator ?
++    self->thumbnail_allocator : self->wlr_allocator;
++  wlr_drm_format_set_add (&fmt_set, DRM_FORMAT_ARGB8888, DRM_FORMAT_MOD_INVALID);
+   fmt = wlr_drm_format_set_get (&fmt_set, DRM_FORMAT_ARGB8888);
+ 
+-  buffer = wlr_allocator_create_buffer (self->wlr_allocator, width, height, fmt);
++  buffer = wlr_allocator_create_buffer (thumbnail_allocator, width, height, fmt);
+   if (!buffer) {
+     wlr_drm_format_set_finish (&fmt_set);
+     g_warning ("Failed to allocate buffer");
+@@ -574,6 +614,7 @@
+ 
+   render_pass = wlr_renderer_begin_buffer_pass (self->wlr_renderer, buffer, NULL);
+   if (!render_pass) {
++    wlr_buffer_drop (buffer);
+     wlr_drm_format_set_finish (&fmt_set);
+     g_warning ("Failed to start render pass");
+     return false;
+@@ -596,10 +637,19 @@
+   if (!wlr_buffer_begin_data_ptr_access (shm_buffer,
+                                          WLR_BUFFER_DATA_PTR_ACCESS_WRITE,
+                                          &data, &format, &stride)) {
++    wlr_buffer_drop (buffer);
++    wlr_drm_format_set_finish (&fmt_set);
+     return false;
+   }
+ 
+   struct wlr_texture *texture = wlr_texture_from_buffer (self->wlr_renderer, buffer);
++  if (!texture) {
++    g_warning ("Failed to import thumbnail buffer for readback");
++    wlr_buffer_drop (buffer);
++    wlr_drm_format_set_finish (&fmt_set);
++    wlr_buffer_end_data_ptr_access (shm_buffer);
++    return false;
++  }
+   success = wlr_texture_read_pixels (texture, &(struct wlr_texture_read_pixels_options) {
+       .data = data,
+       .format = format,
+@@ -767,6 +817,10 @@
+                  "Could not create allocator");
+     return FALSE;
+   }
++
++  self->thumbnail_allocator = create_thumbnail_allocator (self->wlr_renderer);
++  if (self->thumbnail_allocator == NULL)
++    g_debug ("No renderer-node thumbnail allocator available; using default allocator");
+ 
+   return TRUE;
+ }
+@@ -781,6 +835,7 @@
+ 
+   g_clear_handle_id (&self->renderer_recreate_id, g_source_remove);
+ 
++  g_clear_pointer (&self->thumbnail_allocator, wlr_allocator_destroy);
+   g_clear_pointer (&self->wlr_allocator, wlr_allocator_destroy);
+   g_clear_pointer (&self->wlr_renderer, wlr_renderer_destroy);
+ 

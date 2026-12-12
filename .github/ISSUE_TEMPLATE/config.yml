@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Build and recovery documentation
+    url: https://github.com/eltunx/s24ultra-linux/blob/main/docs/INSTALLATION.md
+    about: Read the device preparation and Android recovery guidance before hardware testing.

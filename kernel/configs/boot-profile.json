@@ -1,0 +1,13 @@
+{
+  "profile": "e3q-s24ultra-android-boot-v4",
+  "boot_partition_bytes": 100663296,
+  "android_boot_header_version": 4,
+  "os_version": "14.0.0",
+  "os_patch_level": "2026-04",
+  "initramfs_slot_bytes": 26567988,
+  "initramfs_slot_origin": "Run138 unpacked Image.gz CPIO slot; exact length includes 91664 bytes of zero padding after the archive trailer. Kbuild embeds this fixed slot as a gzip stream.",
+  "expected_uncompressed_image_bytes": 46815744,
+  "expected_initramfs_gzip_offset": 37897708,
+  "expected_dtb_offset": 19249344,
+  "lock_state": "locked after S3916 recovery release integration build; fixed CPIO slot and embedded offsets retained"
+}

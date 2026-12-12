@@ -1,0 +1,128 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+set -euo pipefail
+
+runtime_dir=${XDG_RUNTIME_DIR:-/run/user/$(/usr/bin/id -u)}
+wayland_display=${WAYLAND_DISPLAY:-wayland-0}
+socket_timeout_sec=45
+phoc_pid=''
+session_pid=''
+session_env_vars=(DBUS_SESSION_BUS_ADDRESS WAYLAND_DISPLAY XDG_DATA_DIRS XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE XDG_SESSION_CLASS XDG_SESSION_ID XDG_SEAT XDG_VTNR GDK_BACKEND GTK_IM_MODULE GTK_IM_MODULE_FILE)
+
+stop_child() {
+    local pid=${1:-}
+    [[ -n "$pid" ]] || return 0
+    if /bin/kill -0 "$pid" 2>/dev/null; then
+        /bin/kill -TERM "$pid" 2>/dev/null || true
+        for _ in {1..20}; do
+            /bin/kill -0 "$pid" 2>/dev/null || break
+            /usr/bin/sleep 0.25
+        done
+        /bin/kill -KILL "$pid" 2>/dev/null || true
+        wait "$pid" 2>/dev/null || true
+    fi
+}
+
+cleanup() {
+    stop_child "$session_pid"
+    stop_child "$phoc_pid"
+    /usr/bin/timeout --signal=TERM --kill-after=1s 5s \
+        /usr/bin/systemctl --user unset-environment "${session_env_vars[@]}" \
+        >/dev/null 2>&1 || true
+}
+trap cleanup EXIT HUP INT TERM
+
+if [[ ! -S "$runtime_dir/bus" ]]; then
+    echo "user D-Bus socket is missing" >&2
+    exit 1
+fi
+if [[ -e "$runtime_dir/$wayland_display" ]]; then
+    echo "refusing to attach to a stale Wayland socket" >&2
+    exit 1
+fi
+if /usr/bin/pgrep -u "$(/usr/bin/id -u)" -x phoc >/dev/null 2>&1; then
+    echo "refusing to start a second Phoc instance" >&2
+    exit 1
+fi
+
+export WAYLAND_DISPLAY="$wayland_display"
+export XDG_CURRENT_DESKTOP=GNOME:Phosh
+export XDG_SESSION_DESKTOP=phosh
+export XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export XDG_SESSION_TYPE=wayland
+export XDG_SESSION_CLASS=user
+export GDK_BACKEND=wayland
+export GTK_IM_MODULE=wayland
+
+# GTK 3 needs the Wayland IM module selected explicitly for Squeekboard.
+# Some rootfs assembly paths can leave gtk3's package hook cache absent, so
+# generate a per-session cache from the installed module files. Keep this in
+# the volatile user runtime directory instead of modifying package-owned data.
+gtk_immodules_dir=/usr/lib/gtk-3.0/3.0.0/immodules
+gtk_immodules_cache=/usr/lib/gtk-3.0/3.0.0/immodules.cache
+gtk_immodules=()
+for module in "$gtk_immodules_dir"/*.so; do
+    [[ -r "$module" ]] && gtk_immodules+=("$module")
+done
+if [[ -x /usr/bin/gtk-query-immodules-3.0 && ${#gtk_immodules[@]} -gt 0 ]]; then
+    gtk_immodules_cache_tmp="$runtime_dir/gtk-immodules.cache.tmp"
+    if /usr/bin/gtk-query-immodules-3.0 "${gtk_immodules[@]}" >"$gtk_immodules_cache_tmp"; then
+        /bin/mv -f "$gtk_immodules_cache_tmp" "$runtime_dir/gtk-immodules.cache"
+        gtk_immodules_cache="$runtime_dir/gtk-immodules.cache"
+    else
+        /bin/rm -f "$gtk_immodules_cache_tmp"
+        echo "Failed to regenerate GTK 3 input method cache; using the package cache if available" >&2
+    fi
+fi
+export GTK_IM_MODULE_FILE="$gtk_immodules_cache"
+
+# The user manager is shared across logind sessions, including the USB serial
+# login. Import the active graphical session identity before starting Phoc or
+# any GNOME session targets so D-Bus activated clients inherit the seat/VT.
+/usr/bin/timeout --signal=TERM --kill-after=1s 5s \
+    /usr/bin/systemctl --user import-environment "${session_env_vars[@]}"
+/usr/bin/timeout --signal=TERM --kill-after=1s 5s \
+    /usr/bin/systemctl --user show-environment \
+    >"$runtime_dir/e3q-user-manager-environment.txt"
+for name in "${session_env_vars[@]}"; do
+    /usr/bin/grep -q "^${name}=" "$runtime_dir/e3q-user-manager-environment.txt" || {
+        echo "user manager did not import $name" >&2
+        exit 1
+    }
+done
+
+# Keep compositor diagnostics in the per-session volatile runtime directory,
+# not on the serial console or in persistent user state.
+/usr/local/libexec/e3q-phoc-preload -v -S -C /etc/phosh/phoc.ini \
+    >"$runtime_dir/e3q-phoc.log" 2>&1 &
+phoc_pid=$!
+
+deadline=$((SECONDS + socket_timeout_sec))
+while [[ ! -S "$runtime_dir/$wayland_display" ]]; do
+    if ! /bin/kill -0 "$phoc_pid" 2>/dev/null; then
+        wait "$phoc_pid" || true
+        phoc_pid=''
+        echo "Phoc exited before creating its Wayland socket" >&2
+        exit 1
+    fi
+    if (( SECONDS >= deadline )); then
+        echo "timed out waiting for the Phoc Wayland socket" >&2
+        exit 1
+    fi
+    /usr/bin/sleep 1
+done
+
+/usr/bin/gnome-session --session=phosh >"$runtime_dir/e3q-phosh-session.log" 2>&1 &
+session_pid=$!
+if wait -n -p exited_pid "$phoc_pid" "$session_pid"; then
+    status=0
+else
+    status=$?
+fi
+if [[ "$exited_pid" == "$phoc_pid" ]]; then
+    phoc_pid=''
+    echo "Phoc exited while the Phosh session was active" >&2
+else
+    session_pid=''
+fi
+exit "$status"

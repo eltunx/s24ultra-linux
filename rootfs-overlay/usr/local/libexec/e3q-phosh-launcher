@@ -1,0 +1,51 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+set -eu
+
+if [ -z "${HOME:-}" ]; then
+    HOME=$(/usr/bin/getent passwd "$(/usr/bin/id -u)" | /usr/bin/cut -d: -f6)
+    export HOME
+fi
+
+# Glycin's GdkPixbuf loaders are discovered below XDG_DATA_DIRS. Greetd does
+# not supply this desktop variable, so preserve custom entries while ensuring
+# the standard system data roots are visible to GTK and user services.
+xdg_data_dirs=${XDG_DATA_DIRS:-}
+case ":${xdg_data_dirs}:" in
+    *:/usr/local/share:*) ;;
+    *) xdg_data_dirs="${xdg_data_dirs:+${xdg_data_dirs}:}/usr/local/share" ;;
+esac
+case ":${xdg_data_dirs}:" in
+    *:/usr/share:*) ;;
+    *) xdg_data_dirs="${xdg_data_dirs:+${xdg_data_dirs}:}/usr/share" ;;
+esac
+XDG_DATA_DIRS=$xdg_data_dirs
+export XDG_DATA_DIRS
+
+export XDG_CURRENT_DESKTOP=GNOME:Phosh
+export XDG_SESSION_DESKTOP=phosh
+export XDG_SESSION_TYPE=wayland
+export XDG_SESSION_CLASS=user
+export LIBSEAT_BACKEND=logind
+export WLR_BACKENDS=drm,libinput
+export WLR_RENDERER=gles2
+export WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128
+export GALLIUM_DRIVER=freedreno
+export EGL_PLATFORM=gbm
+export WLR_NO_HARDWARE_CURSORS=1
+export GDK_BACKEND=wayland
+
+: "${XDG_RUNTIME_DIR:=/run/user/$(/usr/bin/id -u)}"
+export XDG_RUNTIME_DIR
+wait_n=0
+while [ ! -S "$XDG_RUNTIME_DIR/bus" ]; do
+    [ "$wait_n" -lt 20 ] || {
+        echo "systemd user bus did not appear" >&2
+        exit 1
+    }
+    wait_n=$((wait_n + 1))
+    /usr/bin/sleep 1
+done
+export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+
+exec /usr/local/libexec/e3q-phosh-session

@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+if [ -w /sys/bus/spi/devices/spi0.0/e3q_stop ]; then
+    printf '1\n' > /sys/bus/spi/devices/spi0.0/e3q_stop
+fi

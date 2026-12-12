@@ -1,0 +1,653 @@
+{
+  "schema_version": 2,
+  "revision": "alpha2-2026-12-12",
+  "generated_from": "rootfs-overlay/",
+  "mode_policy": "POSIX mode with group/other write bits normalized away because Git does not preserve them; target_mode is the intended installed mode.",
+  "entry_count": 59,
+  "evidence": {
+    "initial_clean_rootfs_sha256": "5f7917b7acddf15f9779ffa3ebdb95abbb18abb6f49ff93694f296867ad8e47f",
+    "initial_adapted_boot_sha256": "9c10ab427c258b951a08af54f1493aac2c06b65255a4a1de0dd8e0001fcb61af",
+    "later_s3916_rootfs_candidate_sha256": "0911cee5865559b2cc6e00a54e4bb9cc3e29402984b2727bcc2589483087aacb",
+    "latest_local_rootfs_sha256": "2cf87bbe1dd68c5e1febb03077ff3a415e9e3b1be0fcd52001329f062200f2b2",
+    "latest_local_rootfs_bytes": 17179869184,
+    "latest_rootfs_hash_readback_from_phone": false,
+    "latest_physically_tested_boot_sha256": "8ecdcffd924975d3ceb4fb9278ff371afbfacc0ac7c40ab1f96f9c6df99d0e79",
+    "latest_physically_tested_boot_main_commit": "25bec84ca0cc86a8b759192f3ce7190f1bb0a752",
+    "latest_physically_tested_boot_kernel_commit": "6a216fd007166a3e0424ee74eefdfea629249984",
+    "later_rootfs_candidates_copied_wholesale": false,
+    "latest_rootfs_components_updated_in_place": [
+      "Squeekboard 1.43.1 custom source build",
+      "Phoc 0.59.0-4",
+      "StartupNotify service/path/timer",
+      "250% Phoc scale",
+      "pacman IgnorePkg for three modified packages"
+    ]
+  },
+  "release_boundary": {
+    "rootfs_image_included": false,
+    "firmware_or_compiled_modules_included": false,
+    "phoc_linear_alpha_bridge_binary_included": false,
+    "account_database_or_default_password_hash_included": false,
+    "one_shot_usb_root_shell_included": false,
+    "rootfs_builder_reproducible_from_public_signed_packages": false,
+    "compiled_squeekboard_included": false,
+    "compiled_phoc_package_included": false
+  },
+  "custom_components": {
+    "phoc": {
+      "version": "0.59.0-4",
+      "source_lock": "packaging/phoc-overview-thumbnails/sources-lock.json",
+      "patches_in_verified_build": [
+        "0001-phoc-allocate-thumbnails-on-render-node.patch"
+      ],
+      "binary_included": false,
+      "runtime_evidence": "Every overview preview appeared"
+    },
+    "squeekboard": {
+      "upstream": "v1.43.1",
+      "source_lock": "packaging/squeekboard-e3q/sources-lock.json",
+      "patch_count": 3,
+      "local_binary_included": false,
+      "clean_byte_identical_rebuild_demonstrated": false
+    },
+    "startup_notify": {
+      "units": [
+        "e3q-startup-notify-sync.service",
+        "e3q-startup-notify-sync.path",
+        "e3q-startup-notify-sync.timer"
+      ],
+      "activation_helper": "scripts/enable-startup-notify-user-units.py",
+      "runtime_evidence": "Chromium opens immediately after managed override"
+    },
+    "held_shell_packages": {
+      "phosh": "0.57.0-2",
+      "gnome-control-center": "51.1-1",
+      "reason": "See packaging/shell for patches and build settings."
+    },
+    "phoc_linear_alpha_bridge": {
+      "source_provenance": "packaging/bridge",
+      "binary_included": false
+    },
+    "pacman_ignored_packages": [
+      "gnome-control-center",
+      "phoc",
+      "phosh"
+    ]
+  },
+  "entries": [
+    {
+      "path": "etc/NetworkManager/NetworkManager.conf",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Use NetworkManager keyfiles and systemd-resolved; keep scan MAC randomization enabled.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 85,
+      "sha256": "c7edbfac1927a45aa4849c6f54f39b081ae37d799f793c180acf6cad857513ac"
+    },
+    {
+      "path": "etc/NetworkManager/conf.d/e3q-wifi.conf",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Explicitly avoid embedding an SSID or device-specific MAC policy.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 138,
+      "sha256": "388a78521f6a3a680061760c7f8a15c191450083a7f91a3b09dd874e4ac01f32"
+    },
+    {
+      "path": "etc/dconf/db/local.d/01-e3q-device-ux",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Set the mobile keyboard, US/Russian layouts, e3q display scale policy, and Phosh quick settings.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 385,
+      "sha256": "42df5d82d24858ef68b5475de221436af78caaa1c03927f038d1521d654caf3a"
+    },
+    {
+      "path": "etc/dconf/db/local.d/02-e3q-no-auto-blank-suspend",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Disable idle screen blanking, locking, dimming, and automatic suspend.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 334,
+      "sha256": "b272c14fe2db12e4ed84f90bd8b01eb8abbf63fc56b4f809cf007f81541ad83d"
+    },
+    {
+      "path": "etc/dconf/profile/user",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Load the system-local DConf defaults for user sessions.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 29,
+      "sha256": "51eec44d50e4f6ec4ba887f1420077e60170a936f71d1a677bbab90b5d4b4bcd"
+    },
+    {
+      "path": "etc/fstab",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Avoid carrying per-device mount identifiers; early userspace owns the Android userdata/rootfs handoff.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 150,
+      "sha256": "10c2d6eeaf8e5679a78dfe626f3877f07dbdf2877d32177cb2ad38a4843b77cb"
+    },
+    {
+      "path": "etc/greetd/config.toml",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Start the configured Phosh session through greetd.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 200,
+      "sha256": "5cb434c847065005fd273585dccabe3f94663cfb4de99c75561aeb000a8bbfd9"
+    },
+    {
+      "path": "etc/hostname",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Set the generic e3q Linux hostname.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 4,
+      "sha256": "e8b6fe1cfa15f30c54473a37390669b12913f0d511dda07e11a0304a8391a873"
+    },
+    {
+      "path": "etc/hosts",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Provide loopback names and the generic e3q hostname mapping.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 70,
+      "sha256": "eac3a23e9d18d9988eae8c0f4d2e3769b0969e0799ffe9dba4df9d476bd96f86"
+    },
+    {
+      "path": "etc/locale.conf",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Set the generic en_US.UTF-8 system locale.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 17,
+      "sha256": "033252d5100cbb0028d7c15e075f63e4eb5ff7f1a923cd5cb547bcfd6b024f5b"
+    },
+    {
+      "path": "etc/locale.gen",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Generate the en_US.UTF-8 locale required by the session.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 36,
+      "sha256": "d5eaaa04f4c1333158c3a23fef1ced70228edd418f2c13d9bcabdca427b3cc4e"
+    },
+    {
+      "path": "etc/pacman.conf",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Require package signatures and use Arch Linux ARM repositories.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 328,
+      "sha256": "e2150775f1f939866dd5581db8c4930c12382d45351c1f2279d7aa38fc2d07a0"
+    },
+    {
+      "path": "etc/pacman.d/mirrorlist",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Use the official Arch Linux ARM mirror endpoint without personal mirror data.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 52,
+      "sha256": "cb8fb17407b5d7e08c5e750ea4a3eddd1c9b88998f513fef87c8492d4bda0016"
+    },
+    {
+      "path": "etc/phosh/phoc.ini",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Select the e3q Phoc/DSI scale configuration.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 52,
+      "sha256": "82855dc43ec687e0a1ab4ebb7435f6f3f6ec5b973f2d173c3cf4ae066ee5f8ce"
+    },
+    {
+      "path": "etc/polkit-1/rules.d/49-e3q-network.rules",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Allow only the dedicated e3q-network group to modify system connections, control networking, and scan Wi-Fi without depending on Polkit session classification.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 358,
+      "sha256": "dff06e2ca658410b3f8103350f121c7f6d4fb6fdd00baf7ed3a49e38f2648390"
+    },
+    {
+      "path": "etc/shells",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Register the package-provided Bash and Zsh login shells.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 44,
+      "sha256": "467a92d4105dc6395272203fac9f31ee60b39b9bfc9d0133efdfd25ec6baeb4c"
+    },
+    {
+      "path": "etc/sudoers.d/10-wheel",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0440",
+      "purpose": "Enable password-gated sudo for wheel members.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 25,
+      "sha256": "65ae53cdc6fd4d323e8bab7796c0f743744d181897a349bccdc2e4259cf60cfc"
+    },
+    {
+      "path": "etc/systemd/journald.conf",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Bound journal storage for the mobile rootfs.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 84,
+      "sha256": "c3a66d7e55dc7a3b41d77744faf4a2d5d15d60e69d21a0d390f198b28e89af7b"
+    },
+    {
+      "path": "etc/systemd/logind.conf.d/60-e3q-no-auto-idle.conf",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Disable logind idle actions while preserving explicit power-button handling.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 114,
+      "sha256": "527ea2b8ae289982777dddd661e06c55339a9ca2b6e6e2cf125b482ea6a63ad1"
+    },
+    {
+      "path": "etc/systemd/system/NetworkManager.service.d/e3q-wifi.conf",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Start the WCN7850 module dependency service before NetworkManager.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 69,
+      "sha256": "72e668c1837d4088974a0753bb27fa5d593cc0f254d8b76754f3d8a8178d5db3"
+    },
+    {
+      "path": "etc/systemd/system/default.target",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Boot to the graphical systemd target.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../usr/lib/systemd/system/graphical.target"
+    },
+    {
+      "path": "etc/systemd/system/getty.target.wants/serial-getty@ttyGS0.service",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Enable the standard repeatable authenticated USB CDC serial getty.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/system/serial-getty@.service"
+    },
+    {
+      "path": "etc/systemd/system/graphical.target.wants/greetd.service",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Start greetd as the graphical login manager.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/system/greetd.service"
+    },
+    {
+      "path": "etc/systemd/system/greetd.service.d/10-android-zap.conf",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Load and verify Samsung GPU firmware from Android before starting greetd.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 110,
+      "sha256": "c3f093e5125b6d0ad9f878c2e63eaccfdf8433aad7d4d9aec627f6405b5e8d9b"
+    },
+    {
+      "path": "etc/systemd/system/multi-user.target.wants/NetworkManager.service",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Enable NetworkManager.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/system/NetworkManager.service"
+    },
+    {
+      "path": "etc/systemd/system/multi-user.target.wants/bluetooth.service",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Enable the standard BlueZ controller service.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/system/bluetooth.service"
+    },
+    {
+      "path": "etc/systemd/system/multi-user.target.wants/e3q-pacman-keyring-init.service",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Initialize package-owned Arch trust keys on first boot.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/system/e3q-pacman-keyring-init.service"
+    },
+    {
+      "path": "etc/systemd/system/multi-user.target.wants/e3q-touch.service",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Start the S3916 T5 input worker.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/system/e3q-touch.service"
+    },
+    {
+      "path": "etc/systemd/system/multi-user.target.wants/e3q-wifi-modules.service",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Load the WCN7850 PCIe/QRTR/MHI module chain.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/system/e3q-wifi-modules.service"
+    },
+    {
+      "path": "etc/systemd/system/multi-user.target.wants/systemd-resolved.service",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Enable the local DNS resolver used by NetworkManager.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/system/systemd-resolved.service"
+    },
+    {
+      "path": "etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Obtain a valid system clock for signed package database and TLS operations.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/system/systemd-timesyncd.service"
+    },
+    {
+      "path": "etc/systemd/system/timers.target.wants/e3q-touch-recover.timer",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Enable the rate-limited S3916 terminal-worker recovery guard.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/system/e3q-touch-recover.timer"
+    },
+    {
+      "path": "etc/systemd/user/mobi.phosh.OSK.service.d/override.conf",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Select the source-built Squeekboard executable without modifying package-owned files.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 98,
+      "sha256": "913a8a103dfb353df78c9c1d9fa9f268040efa18ab55926e02a6faf5dd55c476"
+    },
+    {
+      "path": "etc/systemd/user/mobi.phosh.Shell.service.d/93-gmobile-panel.conf",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Apply the e3q GMobile panel/session override.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 91,
+      "sha256": "88e4db3697c6e111b41f9609144689e1492d5fcca59afce849f5fe5780f80642"
+    },
+    {
+      "path": "etc/systemd/user/pipewire-session-manager.service",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Provide the distro WirePlumber alias for PipeWire session management.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../usr/lib/systemd/user/wireplumber.service"
+    },
+    {
+      "path": "etc/systemd/user/pipewire.service.wants/wireplumber.service",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Activate the standard WirePlumber session manager for BlueZ profile registration.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/user/wireplumber.service"
+    },
+    {
+      "path": "etc/systemd/user/sockets.target.wants/pipewire-pulse.socket",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Enable the standard per-user PipeWire PulseAudio compatibility socket.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/user/pipewire-pulse.socket"
+    },
+    {
+      "path": "etc/systemd/user/sockets.target.wants/pipewire.socket",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Enable the standard per-user PipeWire socket.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../../../../usr/lib/systemd/user/pipewire.socket"
+    },
+    {
+      "path": "usr/lib/systemd/system/e3q-android-zap.service",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Load and verify Samsung GPU firmware from Android before starting greetd.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 393,
+      "sha256": "d5e29f49ad29c1b48efc98102380731ee4eb43f3444321a9d84c89c1d2b11286"
+    },
+    {
+      "path": "usr/lib/systemd/system/e3q-pacman-keyring-init.service",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Run first-boot package keyring initialization before normal administration.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 372,
+      "sha256": "1fea55f47faceda980721851a91b7c89863311459a537eff13e61da3ad62f2ac"
+    },
+    {
+      "path": "usr/lib/systemd/system/e3q-touch-recover.service",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Reload only the S3916 module when the bounded recovery guard detects a terminal worker.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 229,
+      "sha256": "288a304ba13e5eb3c470c5be71e0aee3390e211a579fbbd1646682023447e4df"
+    },
+    {
+      "path": "usr/lib/systemd/system/e3q-touch-recover.timer",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Poll the S3916 worker state at the rate-limited interval.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 217,
+      "sha256": "f8d7bd07ec79170e3967f28146e72e4a83330e4631b9ad619da9e762c34eee79"
+    },
+    {
+      "path": "usr/lib/systemd/system/e3q-touch.service",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Own S3916 startup and clean shutdown through systemd.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 312,
+      "sha256": "83d34a8061c5a2c2c1cd0bdcf1a144067d392cab3cccee4e5cc718ee111eccc8"
+    },
+    {
+      "path": "usr/lib/systemd/system/e3q-wifi-modules.service",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Load the WCN7850 device dependencies before the network manager.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 457,
+      "sha256": "a835fa510474aa680db83f7bd6eda3646b1a5517daebfa620867a67832010cc3"
+    },
+    {
+      "path": "usr/lib/systemd/system/multi-user.target.wants/e3q-wifi-modules.service",
+      "type": "symlink",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Enable the WCN7850 module dependency service.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "target": "../e3q-wifi-modules.service"
+    },
+    {
+      "path": "usr/local/lib/systemd/user/e3q-startup-notify-sync.path",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Watch application launcher directories for StartupNotify changes.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 536,
+      "sha256": "292573c46d6145daf7280d339103834f8684e524f2a22a0942804e87a0a991de"
+    },
+    {
+      "path": "usr/local/lib/systemd/user/e3q-startup-notify-sync.service",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Run the idempotent per-user StartupNotify reconciler.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 484,
+      "sha256": "b1590390847fc5c20a3539940c062e3141b19636668eaf6bba7a425d961cbe4c"
+    },
+    {
+      "path": "usr/local/lib/systemd/user/e3q-startup-notify-sync.timer",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Periodically reconcile in-place launcher updates missed by directory watches.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 235,
+      "sha256": "fff308aa651c4f6b132d214133bcde5b0b261c2a091cfea97bbda5981e9d89a5"
+    },
+    {
+      "path": "usr/local/libexec/e3q-android-zap",
+      "type": "file",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Load and verify Samsung GPU firmware from Android before starting greetd.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 3853,
+      "sha256": "ed13aa180e0a9938984cbcfd6ce361052b7d6912c686f4d296a46d56f8787505"
+    },
+    {
+      "path": "usr/local/libexec/e3q-pacman-keyring-init",
+      "type": "file",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Create and populate a fresh package-manager trust database without copying local key state.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 358,
+      "sha256": "d6931e2158cf084f1594ece4695dc8943d35b04480c24df4be07fe55ccc8b8b7"
+    },
+    {
+      "path": "usr/local/libexec/e3q-phoc-preload",
+      "type": "file",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Set up the Phoc linear-alpha bridge hook from packaging/bridge.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 181,
+      "sha256": "dfde3c14a4ada6c8cfb441971927fab076176102eafe81e7a94a3e5ec38c63be"
+    },
+    {
+      "path": "usr/local/libexec/e3q-phosh-launcher",
+      "type": "file",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Prepare a clean per-user Phosh session environment and launch the session wrapper.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 1543,
+      "sha256": "f49e08701a0b97ee1d90eeebf71b7b395f6aff4e1aef7b284084ad2640387cc1"
+    },
+    {
+      "path": "usr/local/libexec/e3q-phosh-session",
+      "type": "file",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Start Phoc, select GTK3's Wayland input method with a per-session module cache, export graphical session identity and services, and launch Phosh.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 4692,
+      "sha256": "55d1595786900ff4868313aa049a38bf03a8a5c8eb0644ec76d01d0a0ff51347"
+    },
+    {
+      "path": "usr/local/libexec/e3q-startup-notify-sync",
+      "type": "file",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Maintain StartupNotify=false launcher shadows as apps are installed, updated, or removed.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 11352,
+      "sha256": "2e62d55c30e5f92966d076111a5632c254eb13ff707e977cc80f238322db3270"
+    },
+    {
+      "path": "usr/local/libexec/e3q-touch-recover",
+      "type": "file",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Rate-limit and verify module-only recovery of a stopped S3916 worker.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 2105,
+      "sha256": "e7a4b96a921908b94f5236fa54e218bdf2f68a5664c14649391ac09912450e0d"
+    },
+    {
+      "path": "usr/local/libexec/e3q-touch-start",
+      "type": "file",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Load the S3916 module and explicitly arm its input worker.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 403,
+      "sha256": "8173d61ebcf45cacf7073656113c739f8e0968fe825562ff7fa88101aa7f77bf"
+    },
+    {
+      "path": "usr/local/libexec/e3q-touch-stop",
+      "type": "file",
+      "mode": "0755",
+      "target_mode": "0755",
+      "purpose": "Stop the S3916 worker cleanly during service shutdown.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 400,
+      "sha256": "3f458303d761424cb00ddbee20f70d3573400b33614ce91ff9f32ec200546b41"
+    },
+    {
+      "path": "usr/local/share/e3q-startup-notify/legacy-overrides.json",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Adopt exact known legacy launcher overrides without importing user data.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 4860,
+      "sha256": "016fe6f76924809456fd2dca5569dccd3a8f10089b99dc00dbd1eb0d38a27477"
+    },
+    {
+      "path": "usr/share/gmobile-overrides/devices/display-panels/samsung,e3q.json",
+      "type": "file",
+      "mode": "0644",
+      "target_mode": "0644",
+      "purpose": "Provide the GMobile display geometry override for the tested e3q panel.",
+      "provenance": "Reviewed rootfs migration and post-deployment stable integration; see docs/ROOTFS.md.",
+      "size_bytes": 239,
+      "sha256": "92ea8af0a689caa8f89b4d5477601231077194344104aafb988dcb03386b3ada"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+pkgname=squeekboard-e3q
+pkgver=1.43.1
+pkgrel=1
+pkgdesc='Squeekboard with e3q mobile keyboard source and modifier fixes'
+arch=('aarch64')
+url='https://gitlab.gnome.org/World/Phosh/squeekboard'
+license=('GPL-3.0-only')
+depends=('glib2' 'gtk3' 'gnome-desktop' 'libbsd' 'libfeedback' 'wayland' 'libxkbcommon')
+makedepends=('cargo' 'gettext' 'meson' 'ninja' 'pkgconf' 'wayland-protocols')
+source=(
+  "https://gitlab.gnome.org/World/Phosh/squeekboard/-/archive/v${pkgver}/squeekboard-v${pkgver}.tar.gz"
+  '0001-real-shift-keymap-levels.patch'
+  '0002-short-tap-russian-long-press-menu.patch'
+  '0003-russian-purpose-layouts.patch'
+)
+sha256sums=(
+  '64c73636f6d8a6ffe9f1094c4084b184db3f60ac4e02bf8bff860060308c61ab'
+  '78ec124c64fec23412ba6375aad048f8405198c477ef1f2550e0b6c651d8fd1f'
+  '1ef66c5a0a0eb5d840285c60e28f1f86882e524434282cd1f6af2477ff12533b'
+  '3c8727a8f1cd025236ea9d9a00f07e6ace04aa6b8ff84f1b75950e4c79e2db5b'
+)
+
+prepare() {
+  cd "${srcdir}/squeekboard-v${pkgver}"
+  patch -Np1 -i "${srcdir}/0001-real-shift-keymap-levels.patch"
+  patch -Np1 -i "${srcdir}/0002-short-tap-russian-long-press-menu.patch"
+  patch -Np1 -i "${srcdir}/0003-russian-purpose-layouts.patch"
+}
+
+build() {
+  cd "${srcdir}/squeekboard-v${pkgver}"
+  export CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_INCREMENTAL=0
+  meson setup build --prefix=/usr/local --buildtype=release -Dtests=false
+  cp Cargo.lock build/Cargo.lock
+  meson compile -C build src/squeekboard
+}
+
+check() {
+  readelf -h "${srcdir}/squeekboard-v${pkgver}/build/src/squeekboard" >/dev/null
+  readelf -d "${srcdir}/squeekboard-v${pkgver}/build/src/squeekboard" | grep -q 'libgnome-desktop-3.so.21'
+}
+
+package() {
+  install -D -m 0755 "${srcdir}/squeekboard-v${pkgver}/build/src/squeekboard" \
+    "${pkgdir}/usr/local/bin/squeekboard"
+}

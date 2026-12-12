@@ -1,0 +1,116 @@
+diff --git a/cargo.sh b/cargo.sh
+index 2a4cc88..140d604 100755
+--- a/cargo.sh
++++ b/cargo.sh
+@@ -9,10 +9,11 @@ set -e
+ SCRIPT_PATH="$(realpath "$0")"
+ SOURCE_DIR="$(dirname "$SCRIPT_PATH")"
+ 
+-CARGO_TARGET_DIR="$(pwd)"
++BUILD_DIR="$(pwd)"
++CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-${BUILD_DIR}}"
+ export CARGO_TARGET_DIR
+ 
+-GSETTINGS_SCHEMA_DIR="${CARGO_TARGET_DIR}/data:${GSETTINGS_SCHEMA_DIR}"
++GSETTINGS_SCHEMA_DIR="${BUILD_DIR}/data:${GSETTINGS_SCHEMA_DIR}"
+ export GSETTINGS_SCHEMA_DIR
+ 
+ cd "$SOURCE_DIR"
+@@ -21,5 +22,5 @@ cd "$SOURCE_DIR"
+ # so --manifest-path must not be last
+ CMD="$1"
+ shift
+-cargo "$CMD" --manifest-path "$CARGO_TARGET_DIR"/Cargo.toml "$@"
++cargo "$CMD" --locked --manifest-path "$BUILD_DIR"/Cargo.toml "$@"
+ 
+diff --git a/src/keyboard.rs b/src/keyboard.rs
+index cc5df3d..40a9838 100644
+--- a/src/keyboard.rs
++++ b/src/keyboard.rs
+@@ -126,7 +126,8 @@ pub fn generate_keycodes<'a, C: IntoIterator<Item=String>>(
+                 // Reserve the first 2 keymaps (0 and 1) for sorting those manually,
+                 // and use keymap_idx 2 and higher for other keycodes,
+                 // to not assign identical keycodes twice.
+-                // TODO: Add the "Shift"-modifier for keycodes on keymap 1.
++                // Keymap 1 contains shifted symbols; generate_keymaps pairs
++                // matching keycodes as the Shift level of keymap 0.
+                 keymap_idx = keymap_idx + 2;
+                 if name == "1"         { code = KEY_1           + keycode_offset; keymap_idx = 0 }
+                 if name == "2"         { code = KEY_2           + keycode_offset; keymap_idx = 0 }
+@@ -326,8 +327,13 @@ pub fn generate_keymaps(symbolmap: HashMap::<String, KeyCode>)
+     }
+ 
+     let mut out = Vec::new();
+-    for bin in bins {
+-        out.push(generate_keymap(&bin)?);
++    for (keymap_idx, bin) in bins.iter().enumerate() {
++        // Pair the first (lower-case) keymap with symbols from the existing
++        // alternate keymap by physical keycode. This makes the actual Shift
++        // modifier produce upper-case/shifted symbols while preserving the
++        // separate alternate view used by Squeekboard layouts.
++        let shifted = if keymap_idx == 0 { bins.get(1) } else { None };
++        out.push(generate_keymap(bin, shifted)?);
+     }
+     Ok(out)
+ }
+@@ -336,6 +342,7 @@ pub fn generate_keymaps(symbolmap: HashMap::<String, KeyCode>)
+ /// Key codes must not repeat and must remain between 9 and 255.
+ fn generate_keymap(
+     symbolmap: &SingleKeyMap,
++    shifted_symbolmap: Option<&SingleKeyMap>,
+ ) -> Result<String, FormattingError> {
+     let mut buf: Vec<u8> = Vec::new();
+     writeln!(
+@@ -378,13 +385,26 @@ fn generate_keymap(
+     )?;
+     
+     for (name, keycode) in pairs {
+-        write!(
+-            buf,
+-            "
++        if let Some(shifted_name) = shifted_symbolmap
++            .and_then(|shifted| shifted[keycode].as_ref())
++        {
++            write!(
++                buf,
++                "
++key <I{}> {{ type = \"TWO_LEVEL\", [ {}, {} ] }};",
++                keycode,
++                name,
++                shifted_name,
++            )?;
++        } else {
++            write!(
++                buf,
++                "
+ key <I{}> {{ [ {} ] }};",
+-            keycode,
+-            name,
+-        )?;
++                keycode,
++                name,
++            )?;
++        }
+     }
+ 
+     writeln!(
+@@ -401,7 +421,10 @@ key <I{}> {{ [ {} ] }};",
+             level_name[Level1]= \"Any\";
+         }};
+         type \"TWO_LEVEL\" {{
++            modifiers = Shift;
++            map[Shift] = Level2;
+             level_name[Level1]= \"Base\";
++            level_name[Level2]= \"Shift\";
+         }};
+         type \"ALPHABETIC\" {{
+             level_name[Level1]= \"Base\";
+@@ -440,7 +463,7 @@ mod tests {
+         key_map[9] = Some("a".into());
+         key_map[10] = Some("c".into());
+ 
+-        let keymap_str = generate_keymap(&key_map).unwrap();
++        let keymap_str = generate_keymap(&key_map, None).unwrap();
+ 
+         let context = xkb::Context::new(xkb::CONTEXT_NO_FLAGS);
+ 

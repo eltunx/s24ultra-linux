@@ -1,0 +1,13 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+set -eu
+/usr/bin/modprobe spi-geni-qcom
+/usr/bin/modprobe e3q_s3916_report_input
+/usr/bin/udevadm settle --timeout=5
+n=0
+while [ ! -w /sys/bus/spi/devices/spi0.0/e3q_trigger ]; do
+    [ "$n" -lt 8 ] || { echo 'touch trigger did not appear' >&2; exit 1; }
+    n=$((n + 1))
+    /usr/bin/sleep 1
+done
+printf '1\n' > /sys/bus/spi/devices/spi0.0/e3q_trigger

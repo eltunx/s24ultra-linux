@@ -1,0 +1,1 @@
+rdinit=/e3q-init msm.separate_gpu_kms=1 fw_devlink=permissive console=tty0 loglevel=4 fbcon=font:TER16x32 systemd.wants=bluetooth.service

@@ -1,0 +1,55 @@
+name: Bug report
+description: Report a reproducible issue in the source, build tools, or documented integration.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Please do not include passwords, serial numbers, IMEI, private UUIDs, Wi-Fi credentials, or unredacted personal logs."
+  - type: input
+    id: model
+    attributes:
+      label: Device model
+      description: "For example, SM-S928B. Do not include a serial or IMEI."
+      placeholder: SM-S928B
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Build or packaging
+        - Boot and initramfs
+        - Display or graphics
+        - Touchscreen
+        - Wi-Fi or Bluetooth
+        - Battery or USB
+        - Phosh or Squeekboard
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Relevant source, BOOT, or package version
+      description: "Include only values you are comfortable sharing."
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      placeholder: "1. ...\n2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence
+      description: "Attach only the relevant redacted log excerpt or screenshot. Remove identifiers and unrelated personal content."
+      render: text

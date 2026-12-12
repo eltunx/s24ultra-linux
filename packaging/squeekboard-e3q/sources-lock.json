@@ -1,0 +1,69 @@
+{
+  "component": "squeekboard-e3q",
+  "package": {
+    "name": "squeekboard-e3q",
+    "version": "1.43.1-1",
+    "architecture": "aarch64",
+    "license": "GPL-3.0-only",
+    "install_path": "/usr/local/bin/squeekboard"
+  },
+  "upstream": {
+    "url": "https://gitlab.gnome.org/World/Phosh/squeekboard",
+    "release": "v1.43.1",
+    "tag_object": "5ed7ed542ac87cbaf873b663cb38450d7c9647b4",
+    "commit": "15569da021824b6da5c337ba9875c5002158f43e",
+    "source_archive_url": "https://gitlab.gnome.org/World/Phosh/squeekboard/-/archive/v1.43.1/squeekboard-v1.43.1.tar.gz",
+    "source_archive_sha256": "64c73636f6d8a6ffe9f1094c4084b184db3f60ac4e02bf8bff860060308c61ab",
+    "license_file": "COPYING"
+  },
+  "patches": [
+    {
+      "path": "packaging/squeekboard-e3q/0001-real-shift-keymap-levels.patch",
+      "sha256": "78ec124c64fec23412ba6375aad048f8405198c477ef1f2550e0b6c651d8fd1f",
+      "license": "GPL-3.0-only",
+      "purpose": "Use genuine XKB Shift levels for paired base/alternate symbols; preserve the separate alternate view and force Cargo lockfile use."
+    },
+    {
+      "path": "packaging/squeekboard-e3q/0002-short-tap-russian-long-press-menu.patch",
+      "sha256": "1ef66c5a0a0eb5d840285c60e28f1f86882e524434282cd1f6af2477ff12533b",
+      "license": "GPL-3.0-only",
+      "purpose": "Short tap toggles configured US/Russian sources; long press opens the existing full layout chooser."
+    },
+    {
+      "path": "packaging/squeekboard-e3q/0003-russian-purpose-layouts.patch",
+      "sha256": "3c8727a8f1cd025236ea9d9a00f07e6ace04aa6b8ff84f1b75950e4c79e2db5b",
+      "license": "GPL-3.0-only",
+      "purpose": "Add Russian URL/email-purpose layouts and preserve English terminal-purpose layout with modifier/navigation keys."
+    }
+  ],
+  "build": {
+    "recipe": "PKGBUILD",
+    "environment": "native Arch Linux ARM aarch64",
+    "cargo_lock": "upstream Cargo.lock; patch 0001 adds --locked to Cargo invocation",
+    "build_type": "release",
+    "tests": false,
+    "target_abi": "Builds on the target distribution against its installed gnome-desktop SONAME; binary is not cross-linked against a copied private library."
+  },
+  "device_evidence": {
+    "installed_binary_sha256": "93fee10fa9315054312586013e5ab8bd54bf44eec77048b904e66b51c3bcea7f",
+    "size_bytes": 25095632,
+    "build_id": "196b0cfcf5a62b5be1870f537ce810f4678d99fb",
+    "build_was_incremental": true,
+    "clean_byte_identical_rebuild_demonstrated": false,
+    "owner_confirmed": [
+      "real Shift produces uppercase characters",
+      "Ctrl+Shift+V works in GNOME Console",
+      "lower-left alternate letters/symbols view remains independent",
+      "terminal-purpose keyboard remains English with Ctrl, Alt, Shift and navigation"
+    ],
+    "visual_confirmation_pending": [
+      "final URL/email keyboard spacing"
+    ]
+  },
+  "update_policy": {
+    "stock_squeekboard_package_files_modified": false,
+    "custom_executable_path": "/usr/local/bin/squeekboard",
+    "systemd_override": "rootfs-overlay/etc/systemd/user/mobi.phosh.OSK.service.d/override.conf",
+    "notes": "Stock package updates do not own /usr/local/bin/squeekboard; after a gnome-desktop ABI change, rebuild and verify the custom executable before restarting the OSK service."
+  }
+}

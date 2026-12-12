@@ -1,0 +1,9 @@
+{
+ "/usr/lib/firmware/ath12k/WCN7850/hw2.0/amss.bin": "43aadfd3df887f27de74020273aee484bac6a31dd53068f91baf2a9b094d6a68",
+ "/usr/lib/firmware/ath12k/WCN7850/hw2.0/board-2.bin": "6a98237c743d864773a547e81e23f0c6dc721dcd7331926bee7381e2152e00fd",
+ "/usr/lib/firmware/ath12k/WCN7850/hw2.0/m3.bin": "0e72f44df7defc269fe92dcea25d4d409046c04b77d41c510c52879b3dfc1055",
+ "/usr/lib/firmware/qcom/gen70900_sqe.fw": "f756bafe5f69a87161c7c53385386374a791861a574c244e845baba677993842",
+ "/usr/lib/firmware/qcom/gmu_gen70900.bin": "9685f62c42543befcaee68d25355e16bf55cdb0d573bddcc9f6633f59eec3f72",
+ "/usr/lib/firmware/regulatory.db": "7e236caecd939c8ec98be4870bf30422f28ffef2565a38aaaa2d9ddabd0c2641",
+ "/usr/lib/firmware/regulatory.db.p7s": "50332f0db09b8bcc719235ec4985c27377f2cc2f42abb7b5dcf951866c5a888a"
+}

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-2.0-only
+[Unit]
+Description=Watch the S3916 touchscreen worker
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=10s
+AccuracySec=1s
+Unit=e3q-touch-recover.service
+
+[Install]
+WantedBy=timers.target

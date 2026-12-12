@@ -1,0 +1,13 @@
+{
+  "name": "Samsung Galaxy S24 Ultra",
+  "x-res": 1440,
+  "y-res": 3120,
+  "width": 79,
+  "height": 162,
+  "cutouts": [
+    {
+      "name": "front-camera",
+      "path": "M 720 30 A 40 40 0 1 0 720 110 A 40 40 0 1 0 720 30 Z"
+    }
+  ]
+}

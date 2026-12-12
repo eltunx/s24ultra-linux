@@ -1,0 +1,6 @@
+{
+  "rootfs_uuid": "",
+  "rootfs_image_relative": "e3q-linux/rootfs.ext4",
+  "stage_dir_relative": "e3q-linux/boot-attempt-001",
+  "rootfs_marker": "E3Q_ARCHARM_PHOSH_R3K_SESSION_SUPERVISOR_V1"
+}

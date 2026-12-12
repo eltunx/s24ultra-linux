@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+set -eu
+status=/sys/bus/spi/devices/spi0.0/e3q_status
+stop=/sys/bus/spi/devices/spi0.0/e3q_stop
+[ -r "$status" ] && [ -w "$stop" ] || exit 0
+state=$(/usr/bin/awk '{ for (i = 1; i <= NF; i++) if (index($i, "state=") == 1) { print substr($i, 7); exit } }' "$status")
+case "$state" in
+    QUEUED|RUNNING) printf '1\n' > "$stop" ;;
+    *) exit 0 ;;
+esac

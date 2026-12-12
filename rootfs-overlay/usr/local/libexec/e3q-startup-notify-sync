@@ -1,0 +1,335 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-2.0-only
+"""Keep StartupNotify disabled in effective e3q application launchers.
+
+System and Flatpak desktop files are shadowed with user-local copies so package
+updates remain untouched. User-authored desktop files in the user's own
+applications directory are updated in place, changing only StartupNotify.
+"""
+
+from __future__ import annotations
+
+import json
+import hashlib
+import os
+import tempfile
+from pathlib import Path
+
+
+MARKER = "# X-E3Q-StartupNotify-Sync: managed override"
+LEGACY_MANIFEST = Path("/usr/local/share/e3q-startup-notify/legacy-overrides.json")
+
+# Names written by the earlier one-time, per-user override script. Adopt one
+# only when its bytes exactly match the current source with StartupNotify=false.
+LEGACY_STATIC_NAMES = frozenset("""
+bluetooth-sendto.desktop
+chromium.desktop
+gcm-import.desktop
+gcm-picker.desktop
+gnome-about-panel.desktop
+gnome-applications-panel.desktop
+gnome-background-panel.desktop
+gnome-bluetooth-panel.desktop
+gnome-color-panel.desktop
+gnome-datetime-panel.desktop
+gnome-display-panel.desktop
+gnome-keyboard-panel.desktop
+gnome-mouse-panel.desktop
+gnome-multitasking-panel.desktop
+gnome-network-panel.desktop
+gnome-notifications-panel.desktop
+gnome-online-accounts-panel.desktop
+gnome-power-panel.desktop
+gnome-printers-panel.desktop
+gnome-privacy-panel.desktop
+gnome-region-panel.desktop
+gnome-search-panel.desktop
+gnome-sharing-panel.desktop
+gnome-sound-panel.desktop
+gnome-system-panel.desktop
+gnome-universal-access-panel.desktop
+gnome-users-panel.desktop
+gnome-wacom-panel.desktop
+gnome-wellbeing-panel.desktop
+gnome-wifi-panel.desktop
+gnome-wwan-panel.desktop
+mobi.phosh.MobileSettings.desktop
+nautilus-autorun-software.desktop
+org.freedesktop.IBus.Setup.desktop
+org.gnome.ColorProfileViewer.desktop
+org.gnome.Console.desktop
+org.gnome.Evince.desktop
+org.gnome.Evince-previewer.desktop
+org.gnome.Loupe.desktop
+org.gnome.Nautilus.desktop
+org.gnome.Settings.desktop
+org.gnome.Shell.PortalHelper.desktop
+org.gnome.Tecla.desktop
+org.gnome.Terminal.desktop
+org.gnome.Terminal.Preferences.desktop
+user-dirs-update-gtk.desktop
+""".split())
+
+
+def has_marker(data: bytes) -> bool:
+    return MARKER.encode() in data.splitlines()
+
+
+def set_startup_notify_false(data: bytes) -> tuple[bytes, str, bool]:
+    text = data.decode("utf-8")
+    lines = text.splitlines(keepends=True)
+    newline = "\r\n" if "\r\n" in text else "\n"
+    in_entry = False
+    entry_seen = False
+    end = len(lines)
+    indexes: list[int] = []
+    old_values: list[str] = []
+
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        section = stripped.removeprefix("\ufeff")
+        if section.startswith("[") and section.endswith("]"):
+            if in_entry:
+                end = index
+                break
+            in_entry = section == "[Desktop Entry]"
+            entry_seen = entry_seen or in_entry
+            continue
+        if in_entry and "=" in stripped and not stripped.startswith("#"):
+            key, value = stripped.split("=", 1)
+            if key == "StartupNotify":
+                indexes.append(index)
+                old_values.append(value)
+
+    if not entry_seen:
+        return data, "missing-desktop-entry", False
+
+    changed = False
+    if indexes:
+        for index in indexes:
+            line = lines[index]
+            ending = "\r\n" if line.endswith("\r\n") else "\n" if line.endswith("\n") else ""
+            prefix = line[: len(line) - len(line.lstrip())]
+            replacement = f"{prefix}StartupNotify=false{ending}"
+            changed = changed or replacement != line
+            lines[index] = replacement
+    else:
+        if end and not lines[end - 1].endswith(("\n", "\r")):
+            lines[end - 1] += newline
+        lines.insert(end, f"StartupNotify=false{newline}")
+        changed = True
+
+    old_value = ",".join(old_values) if old_values else "unset"
+    return "".join(lines).encode("utf-8"), old_value, changed
+
+
+def is_launchable_desktop(data: bytes) -> bool:
+    try:
+        lines = data.decode("utf-8").splitlines()
+    except UnicodeDecodeError:
+        return False
+    in_entry = False
+    entry_seen = False
+    properties: dict[str, str] = {}
+    for line in lines:
+        value = line.strip().removeprefix("\ufeff")
+        if value.startswith("[") and value.endswith("]"):
+            if in_entry:
+                break
+            in_entry = value == "[Desktop Entry]"
+            entry_seen = entry_seen or in_entry
+            continue
+        if in_entry and "=" in value and not value.startswith("#"):
+            key, property_value = value.split("=", 1)
+            properties[key] = property_value
+    return entry_seen and properties.get("Type", "Application") == "Application" and properties.get("Hidden", "false").lower() != "true"
+
+
+def make_managed_override(data: bytes) -> bytes:
+    rewritten, _old_value, _changed = set_startup_notify_false(data)
+    if not has_marker(rewritten):
+        if rewritten and not rewritten.endswith((b"\n", b"\r")):
+            rewritten += b"\n"
+        rewritten += (MARKER + "\n").encode("utf-8")
+    return rewritten
+
+
+def atomic_write(path: Path, data: bytes, mode: int) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=".e3q-startup-notify-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as output:
+            output.write(data)
+            output.flush()
+            os.fsync(output.fileno())
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    finally:
+        try:
+            os.unlink(temporary)
+        except FileNotFoundError:
+            pass
+
+
+def system_data_dirs(home: Path) -> list[Path]:
+    roots = [
+        home / ".local/share/flatpak/exports/share",
+        Path("/var/lib/flatpak/exports/share"),
+    ]
+    configured = os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share")
+    roots.extend(Path(item) for item in configured.split(os.pathsep) if item)
+    roots.extend((Path("/usr/local/share"), Path("/usr/share")))
+
+    unique: list[Path] = []
+    seen: set[str] = set()
+    for root in roots:
+        key = os.path.normpath(str(root))
+        if key not in seen and root != home / ".local/share":
+            unique.append(root)
+            seen.add(key)
+    return [root / "applications" for root in unique]
+
+
+def run_sync(
+    home: Path,
+    source_dirs: list[Path],
+    legacy_hashes: dict[str, str] | None = None,
+) -> dict[str, int]:
+    output_dir = home / ".local/share/applications"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # First source directory wins, matching XDG_DATA_DIRS precedence. The
+    # user's local app directory is treated separately because it is also the
+    # standard location for our generated overrides.
+    sources: dict[str, Path] = {}
+    output_real = output_dir.resolve()
+    for directory in source_dirs:
+        try:
+            if directory.resolve() == output_real or not directory.is_dir():
+                continue
+            entries = sorted(directory.glob("*.desktop"))
+        except OSError:
+            continue
+        for source in entries:
+            sources.setdefault(source.name, source)
+
+    user_files: dict[str, Path] = {}
+    managed_files: dict[str, Path] = {}
+    legacy_files: set[str] = set()
+    for destination in sorted(output_dir.glob("*.desktop")):
+        try:
+            data = destination.read_bytes()
+        except OSError:
+            continue
+        if has_marker(data):
+            managed_files[destination.name] = destination
+            continue
+        source = sources.get(destination.name)
+        if destination.name in LEGACY_STATIC_NAMES and source is not None:
+            try:
+                exact_legacy_hash = (legacy_hashes or {}).get(destination.name)
+                if (
+                    data == set_startup_notify_false(source.read_bytes())[0]
+                    or (exact_legacy_hash and hashlib.sha256(data).hexdigest() == exact_legacy_hash)
+                ):
+                    legacy_files.add(destination.name)
+                    continue
+            except (OSError, UnicodeDecodeError):
+                pass
+        user_files[destination.name] = destination
+
+    updated_user = 0
+    for name, path in user_files.items():
+        try:
+            original = path.read_bytes()
+            if not is_launchable_desktop(original):
+                continue
+            rewritten, _old_value, changed = set_startup_notify_false(original)
+            if changed:
+                mode = path.stat().st_mode & 0o777
+                atomic_write(path, rewritten, mode)
+                updated_user += 1
+        except (OSError, UnicodeDecodeError):
+            continue
+
+    created = updated = removed = adopted = 0
+    for name, source in sources.items():
+        destination = output_dir / name
+        if name in user_files:
+            if destination in managed_files:
+                destination.unlink()
+                removed += 1
+            continue
+        try:
+            original = source.read_bytes()
+            if not is_launchable_desktop(original):
+                if name in managed_files or name in legacy_files:
+                    try:
+                        destination.unlink()
+                        removed += 1
+                    except FileNotFoundError:
+                        pass
+                continue
+            plain, _old_value, needs_override = set_startup_notify_false(original)
+        except (OSError, UnicodeDecodeError):
+            continue
+
+        if not needs_override:
+            if name in managed_files or name in legacy_files:
+                try:
+                    destination.unlink()
+                    removed += 1
+                except FileNotFoundError:
+                    pass
+            continue
+
+        desired = make_managed_override(original)
+        if name in managed_files:
+            try:
+                if destination.read_bytes() != desired:
+                    atomic_write(destination, desired, 0o644)
+                    updated += 1
+            except OSError:
+                continue
+        elif name in legacy_files:
+            atomic_write(destination, desired, 0o644)
+            adopted += 1
+        elif destination.exists():
+            # Do not replace an unrelated user-authored desktop override.
+            continue
+        else:
+            atomic_write(destination, desired, 0o644)
+            created += 1
+
+    active_names = set(sources) | set(user_files)
+    for name, path in managed_files.items():
+        if name not in active_names:
+            try:
+                path.unlink()
+                removed += 1
+            except FileNotFoundError:
+                pass
+
+    return {
+        "created": created,
+        "updated": updated,
+        "adopted": adopted,
+        "removed": removed,
+        "updated_user_entries": updated_user,
+        "sources_seen": len(sources),
+    }
+
+
+def main() -> None:
+    home = Path.home()
+    try:
+        legacy = json.loads(LEGACY_MANIFEST.read_text())
+        legacy_hashes = legacy.get("overrides", {})
+    except (OSError, json.JSONDecodeError):
+        legacy_hashes = {}
+    result = run_sync(home, system_data_dirs(home), legacy_hashes)
+    print(json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

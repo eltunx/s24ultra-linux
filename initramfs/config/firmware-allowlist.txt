@@ -1,0 +1,9 @@
+# group relative-path
+# These names describe external, device-specific firmware; no firmware payload is included.
+qca ath12k/WCN7850/hw2.0/amss.bin
+qca ath12k/WCN7850/hw2.0/board-2.bin
+qca ath12k/WCN7850/hw2.0/m3.bin
+qca qca/hmtbtfw20.tlv
+qca qca/hmtnv20.b20
+qca qca/hmtnv20.b39
+qca qca/hmtnv20.b3c

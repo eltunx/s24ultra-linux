@@ -1,0 +1,62 @@
+name: Hardware test report
+description: Record a focused test on a physical device and the exact build context.
+title: "[Hardware test]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Do not attach full device dumps, BOOT/rootfs images, firmware, credentials, serial numbers, IMEI, or private network details."
+  - type: input
+    id: model
+    attributes:
+      label: Device model
+      description: "For example, SM-S928B. Other models are not currently declared compatible."
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: BOOT/source/rootfs context
+      description: "Record the relevant commit, release, or image label if available. Do not include private UUIDs."
+    validations:
+      required: true
+  - type: dropdown
+    id: subsystem
+    attributes:
+      label: Subsystem tested
+      options:
+        - Boot and Phosh
+        - Display or graphics
+        - Touchscreen
+        - Wi-Fi
+        - Bluetooth
+        - Battery or USB input
+        - USB CDC
+        - DisplayPort
+        - Audio
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Result
+      options:
+        - Passed
+        - Failed
+        - Partial
+        - Could not test
+    validations:
+      required: true
+  - type: textarea
+    id: procedure
+    attributes:
+      label: Test steps and setup
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: Observed result and evidence
+      description: "Separate direct observation from inference. Sanitize logs and images before attaching."
+    validations:
+      required: true

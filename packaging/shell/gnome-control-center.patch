@@ -1,0 +1,35 @@
+diff --git a/shell/cc-window.c b/shell/cc-window.c
+index 53a4c72..3e7c4a6 100644
+--- a/shell/cc-window.c
++++ b/shell/cc-window.c
+@@ -460,6 +460,15 @@ search_entry_activate_cb (CcWindow *self)
+     gtk_search_bar_set_search_mode (self->search_bar, !changed);
+ }
+ 
++static void
++search_mode_changed_cb (GtkSearchBar *search_bar, GParamSpec *pspec, CcWindow *self)
++{
++    (void) pspec;
++
++    if (gtk_search_bar_get_search_mode (search_bar))
++        gtk_widget_grab_focus (GTK_WIDGET (self->search_entry));
++}
++
+ static gboolean
+ go_back_shortcut_cb (GtkWidget *widget, GVariant *args, gpointer user_data)
+ {
+@@ -780,7 +789,13 @@ cc_window_init (CcWindow *self)
+     self->previous_panels = g_queue_new ();
+     self->previous_list_view = cc_panel_list_get_view (self->panel_list);
+ 
+-    gtk_search_bar_set_key_capture_widget (self->search_bar, GTK_WIDGET (self));
++    /* Keep the hidden search entry out of the input-method focus chain. The
++     * key-capture widget causes it to request text input on ordinary touches,
++     * which makes mobile on-screen keyboards appear throughout Settings. */
++    g_signal_connect (self->search_bar,
++                      "notify::search-mode-enabled",
++                      G_CALLBACK (search_mode_changed_cb),
++                      self);
+ }
+ 
+ CcWindow *

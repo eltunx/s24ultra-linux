@@ -1,0 +1,2 @@
+# The early-boot initramfs mounts the Android userdata filesystem and this
+# image. Persistent device mounts are intentionally configured per device.

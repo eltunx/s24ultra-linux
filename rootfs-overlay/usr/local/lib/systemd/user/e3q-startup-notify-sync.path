@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+[Unit]
+Description=Watch application desktop entries for StartupNotify changes
+# Keep the watcher alive through finite package and override event bursts.
+StartLimitIntervalSec=0
+
+[Path]
+PathChanged=%h/.local/share/applications
+PathChanged=%h/.local/share/flatpak/exports/share/applications
+PathChanged=/var/lib/flatpak/exports/share/applications
+PathChanged=/usr/local/share/applications
+PathChanged=/usr/share/applications
+Unit=e3q-startup-notify-sync.service
+
+[Install]
+WantedBy=default.target

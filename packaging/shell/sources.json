@@ -1,0 +1,258 @@
+{
+  "phosh": {
+    "commit": "a278ac3069c61e460f2581d3f5df914ebdceefd8",
+    "origin": "https://gitlab.gnome.org/World/Phosh/phosh.git",
+    "outputs": {
+      "src/phosh": "46ba21f7462254e3c59c6cbaa8b1cc1094e709a63c05ff70149b7a952b5c2269"
+    },
+    "meson": {
+      "version": "0.57.0",
+      "descriptive_name": "phosh",
+      "license": [
+        "GPL-3.0-or-later"
+      ],
+      "license_files": [],
+      "subproject_dir": "subprojects",
+      "subprojects": [
+        {
+          "name": "libcall-ui",
+          "version": "0.1.5",
+          "descriptive_name": "libcall-ui"
+        },
+        {
+          "name": "gvc",
+          "version": "undefined",
+          "descriptive_name": "gvc"
+        }
+      ]
+    },
+    "deps": {
+      "appstream": "1.2.2",
+      "libecal-2.0": "3.62.1",
+      "libedataserver-1.2": "3.62.1",
+      "fribidi": "1.0.18",
+      "gcr-3": "3.41.2",
+      "glib-2.0": "2.90.1",
+      "gio-2.0": "2.90.1",
+      "gio-unix-2.0": "2.90.1",
+      "gnome-bluetooth-3.0": "47.2",
+      "gmobile": "0.7.4",
+      "gmodule-no-export-2.0": "2.90.1",
+      "gnome-desktop-3.0": "51.0",
+      "gobject-2.0": "2.90.1",
+      "gsettings-desktop-schemas": "51.0",
+      "gtk+-3.0": "3.24.52",
+      "gtk+-wayland-3.0": "3.24.52",
+      "gudev-1.0": "238",
+      "libhandy-1": "1.8.3",
+      "libcallaudio-0.1": "0.1.99",
+      "libfeedback-0.0": "0.8.9",
+      "libpulse": "17.0-134-g77d25",
+      "libpulse-mainloop-glib": "17.0-134-g77d25",
+      "libnm": "1.58.1",
+      "polkit-agent-1": "128",
+      "libsoup-3.0": "3.8.1",
+      "libsystemd": "262",
+      "mm-glib": "1.24.2",
+      "libsecret-1": "0.21.8.2",
+      "upower-glib": "1.91.5",
+      "wayland-client": "1.26.0",
+      "wayland-protocols": "1.50",
+      "gdk-pixbuf-2.0": "2.44.8",
+      "libadwaita-1": "1.10.0",
+      "gtk4": "4.24.1",
+      "evince-document-3.0": "48.4",
+      "evince-view-3.0": "48.4",
+      "qrcodegen": "1.8.0"
+    },
+    "options": {
+      "buildtype": "debugoptimized",
+      "prefix": "/usr"
+    },
+    "verified_files": 1071
+  },
+  "phosh-mobile-settings": {
+    "commit": "d477bf0c9c0fcf0250212181abbf0341aeec771c",
+    "origin": "https://gitlab.gnome.org/World/Phosh/phosh-mobile-settings.git",
+    "outputs": {
+      "src/phosh-mobile-settings": "a9864c03d62595f43f4943c9f34119c452c4e8f403e3cbd7673e8f7751b20097",
+      "libpms/libpms-1.0.so.0": "508a09f3647648fa8b8bac082ec2a7edf942085f69f7190546500eec9780ad75",
+      "plugins/librem5/libms-plugin-librem5.so": "de8c6dfffcd705d87feefc3cc6d3dcffd56fec614dd86e05e976675f7b69ce1e"
+    },
+    "meson": {
+      "version": "0.57.0",
+      "descriptive_name": "phosh-mobile-settings",
+      "license": [
+        "unknown"
+      ],
+      "license_files": [],
+      "subproject_dir": "subprojects",
+      "subprojects": [
+        {
+          "name": "gvc",
+          "version": "undefined",
+          "descriptive_name": "gvc"
+        }
+      ]
+    },
+    "deps": {
+      "accountsservice": "26.27.3",
+      "glib-2.0": "2.90.1",
+      "gio-2.0": "2.90.1",
+      "gio-unix-2.0": "2.90.1",
+      "gmodule-2.0": "2.90.1",
+      "gmobile": "0.7.4",
+      "gnome-desktop-4": "51.0",
+      "gsound": "1.0.3",
+      "gobject-2.0": "2.90.1",
+      "libpulse": "17.0-134-g77d25",
+      "libpulse-mainloop-glib": "17.0-134-g77d25",
+      "gtk4": "4.24.1",
+      "gtk4-wayland": "4.24.1",
+      "json-glib-1.0": "1.10.8",
+      "libfeedback-0.0": "0.8.9",
+      "libnm": "1.58.1",
+      "libportal": "0.11.0",
+      "libportal-gtk4": "0.11.0",
+      "phosh-plugins": "0.57.0",
+      "phosh-settings": "0.57.0",
+      "polkit-gobject-1": "128",
+      "wayland-client": "1.26.0",
+      "wayland-protocols": "1.50",
+      "yaml-0.1": "0.2.5",
+      "libadwaita-1": "1.10.0",
+      "libcellbroadcast-0.0": "0.0.3",
+      "fontconfig": "2.18.3",
+      "gobject-introspection-1.0": "1.86.0"
+    },
+    "options": {
+      "prefix": "/usr/local",
+      "introspection": "false"
+    },
+    "verified_files": 342
+  },
+  "gnome-control-center": {
+    "commit": "348dd99d9f3a51a39fe9c60c967a6aabaeb34813",
+    "origin": "https://gitlab.gnome.org/GNOME/gnome-control-center.git",
+    "outputs": {
+      "shell/gnome-control-center": "c441331849441b918037a226392f846ec93ebb938bb1e7396037d27cabccbf76"
+    },
+    "meson": {
+      "version": "51.1",
+      "descriptive_name": "gnome-control-center",
+      "license": [
+        "GPL2+"
+      ],
+      "license_files": [],
+      "subproject_dir": "subprojects",
+      "subprojects": [
+        {
+          "name": "blueprint",
+          "version": "0.22.1",
+          "descriptive_name": "blueprint-compiler"
+        },
+        {
+          "name": "gvc",
+          "version": "undefined",
+          "descriptive_name": "gvc"
+        },
+        {
+          "name": "libgxdp",
+          "version": "48.alpha",
+          "descriptive_name": "libgxdp"
+        }
+      ]
+    },
+    "deps": {
+      "glib-2.0": "2.90.1",
+      "gio-2.0": "2.90.1",
+      "gobject-2.0": "2.90.1",
+      "libpulse": "17.0-134-g77d25",
+      "libpulse-mainloop-glib": "17.0-134-g77d25",
+      "gtk4": "4.24.1",
+      "gtk4-wayland": "4.24.1",
+      "libadwaita-1": "1.10.0",
+      "tecla": "51.0",
+      "wayland-client": "1.26.0",
+      "gtk4-x11": "4.24.1",
+      "x11": "1.8.14",
+      "gmobile": "0.7.4",
+      "accountsservice": "26.27.3",
+      "colord": "1.4.8",
+      "gdk-pixbuf-2.0": "2.44.8",
+      "gnome-desktop-4": "51.0",
+      "gnome-bg-4": "51.0",
+      "gnome-qr-gtk-4": "51.0",
+      "gnome-settings-daemon": "51.1",
+      "goa-1.0": "3.58.1",
+      "gsettings-desktop-schemas": "51.0",
+      "libxml-2.0": "2.15.4",
+      "upower-glib": "1.91.5",
+      "gudev-1.0": "238",
+      "epoxy": "1.5.10",
+      "gcr-4": "4.4.1",
+      "pwquality": "1.4.5",
+      "gio-unix-2.0": "2.90.1",
+      "gthread-2.0": "2.90.1",
+      "polkit-gobject-1": "128",
+      "cups": "2.4.20",
+      "ibus-1.0": "1.5.34-rc2",
+      "json-glib-1.0": "1.10.8",
+      "mm-glib": "1.24.2",
+      "libnm": "1.58.1",
+      "libnma-gtk4": "1.10.6",
+      "gnome-bluetooth-ui-3.0": "47.2",
+      "libwacom": "2.20.0",
+      "fontconfig": "2.18.3",
+      "cairo-gobject": "1.18.6",
+      "colord-gtk4": "0.3.1",
+      "goa-backend-1.0": "3.58.1",
+      "smbclient": "0.8.1",
+      "libgtop-2.0": "2.41.3",
+      "gsound": "1.0.3",
+      "libsecret-1": "0.21.8.2",
+      "gnutls": "3.8.13",
+      "udisks2": "2.11.2",
+      "krb5": "1.22.2",
+      "gmodule-2.0": "2.90.1"
+    },
+    "options": {
+      "prefix": "/usr",
+      "bindir": "bin",
+      "libexecdir": "lib",
+      "datadir": "share",
+      "tests": "false",
+      "documentation": "false",
+      "snap": "false",
+      "malcontent": "false",
+      "location-services": "disabled",
+      "ibus": "true",
+      "deprecated-declarations": "disabled"
+    },
+    "verified_files": 1309
+  },
+  "gvc": {
+    "commit": "d2442f455844e5292cb4a74ffc66ecc8d7595a9f",
+    "origin": "https://gitlab.gnome.org/GNOME/libgnome-volume-control.git",
+    "outputs": {},
+    "verified_files": 34
+  },
+  "libcall-ui": {
+    "commit": "7389b4ae90e101620ef8e790e76a98e434bd920c",
+    "origin": "https://gitlab.gnome.org/World/Phosh/libcall-ui/",
+    "outputs": {},
+    "verified_files": 105
+  },
+  "blueprint-compiler": {
+    "commit": "9a981f06eaadf784eec9cb6f2c8257b99432ef0e",
+    "origin": "https://gitlab.gnome.org/GNOME/blueprint-compiler.git",
+    "outputs": {},
+    "verified_files": 550
+  },
+  "libgxdp": {
+    "commit": "df896e3412b749947bc6f62a91a1aac8e6b6d19b",
+    "origin": "https://gitlab.gnome.org/GNOME/libgxdp.git",
+    "outputs": {},
+    "verified_files": 25
+  }
+}

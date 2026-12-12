@@ -1,0 +1,25 @@
+name: Feature proposal
+description: Suggest a concrete improvement or explain a user need.
+title: "[Proposal]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Please check the README, Known Issues, and Roadmap first. This project does not promise support for every S24 Ultra variant."
+  - type: textarea
+    id: need
+    attributes:
+      label: User need
+      description: What task or problem should the project address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the desired result and any constraints.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or trade-offs

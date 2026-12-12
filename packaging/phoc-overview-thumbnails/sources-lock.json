@@ -1,0 +1,94 @@
+{
+  "component": "phoc-e3q-overview-thumbnails",
+  "package": {
+    "name": "phoc",
+    "version": "0.59.0-4",
+    "architecture": "aarch64",
+    "license": "GPL-3.0-or-later",
+    "embedded_wlroots": true
+  },
+  "sources": [
+    {
+      "name": "phoc",
+      "url": "https://gitlab.gnome.org/World/Phosh/phoc/-/archive/v0.59.0/phoc-v0.59.0.tar.gz",
+      "upstream_ref": "v0.59.0",
+      "sha256": "f09336f56cd3853d04aa58d98e929c5c66a7a82d59e3ce2d575616e98c38f842"
+    },
+    {
+      "name": "e3q-thumbnail-allocator-patch",
+      "path": "packaging/phoc-overview-thumbnails/0001-phoc-allocate-thumbnails-on-render-node.patch",
+      "sha256": "b8876993cf315acf44fb398646e07b3ffd337764ac5eed7e0fd1e6e0a16daffc",
+      "license_basis": "GPL-3.0-or-later; patch modifies Phoc under its upstream license"
+    },
+    {
+      "name": "wlroots-wrap-pin-patch",
+      "path": "packaging/phoc-overview-thumbnails/0002-pin-wlroots-wrap-to-verified-commit.patch",
+      "sha256": "203696e8e98876169555eb3db654e182703c725800c1cd4983a33d9aceb6f080",
+      "license_basis": "build metadata patch distributed under the package GPL-3.0-or-later notice; no new source-code authorship claimed"
+    }
+  ],
+  "embedded_subprojects": [
+    {
+      "name": "wlroots",
+      "wrap_ref": "0.20.2",
+      "resolved_commit": "d783533489e1f75d6886c2ab5c5960090ef268f8",
+      "resolution": "Phoc v0.59.0 subprojects/wlroots.wrap tag 0.20.2; resolved 2026-11-29; package applies 0002 source-ref pin",
+      "upstream_tag_object": "7621df59d572696a09979cff03615fa51c893f24"
+    },
+    {
+      "name": "gvdb",
+      "resolved_commit": "4758f6fb7f889e074e13df3f914328f3eecb1fd3",
+      "resolution": "Phoc v0.59.0 subprojects/gvdb.wrap"
+    },
+    {
+      "name": "gmobile",
+      "wrap_ref": "v0.6.0_beta1",
+      "resolution": "Phoc v0.59.0 subprojects/gmobile.wrap tag v0.6.0_beta1; resolved 2026-11-29; fallback only (package depends on system libgmobile)",
+      "resolved_commit": "dcc1c4ebf13e985300f8a448530b29e82acad527",
+      "upstream_tag_object": "8add0eae69eeed36629704ef7bea7dd921400a23"
+    }
+  ],
+  "verification": {
+    "status": "built, installed, and overview thumbnails visually confirmed on device",
+    "package_sha256": "f8fd78d5ff0b2d70a092721ead18211357dfb2f1f50703259e64982795afba9b",
+    "installed_binary_sha256": "cbf70daa182cbac53448b9c23e218d373e04910ad8245fd70b7c90da066b2fe4",
+    "pacman_qkk": "33 total files, 0 altered files",
+    "ldd": "no missing libraries; wlroots is embedded statically",
+    "independent_second_clean_build": false,
+    "byte_identical_rebuild_demonstrated": false
+  },
+  "excluded_candidates": [
+    {
+      "name": "0002-phoc-avoid-redundant-output-modeset.patch",
+      "sha256": "3cf6c6a5c94d2bb40680e25a94c1a06b6203a2958a9bccaac56e9a39ce99e64b",
+      "reason": "not included in the installed 0.59.0-4 build; build/runtime verification absent"
+    },
+    {
+      "name": "0003-phoc-retry-transient-ebusy-output-apply.patch",
+      "sha256": "c093eee3ae7908f12f8d52e4291dc0fa19cb2194132ee98b7321957f3e332e23",
+      "reason": "not included in the installed 0.59.0-4 build; build/runtime verification absent"
+    },
+    {
+      "name": "0004-phoc-retry-ebusy-output-tests-and-log-errors.patch",
+      "sha256": "7af473f2b42c20ada43b5700ff4d81f06b05ee102873ec80fdafd7b3c62b0a4f",
+      "reason": "not included in the installed 0.59.0-4 build; build/runtime verification absent"
+    },
+    {
+      "name": "0005-phoc-retry-bridge-errno-output-failures.patch",
+      "sha256": "686c88c270182675bff52857279e316f2915c4a8331638e7e943f803be0645a5",
+      "reason": "not included in the installed 0.59.0-4 build; build/runtime verification absent"
+    },
+    {
+      "name": "0006-wlroots-skip-empty-kms-commit-for-software-output-state.patch",
+      "sha256": "238fe75c9e128aee149394b6079cf8f8467aee9c3cf08933d5deeddafc2058c4",
+      "reason": "not included in the installed 0.59.0-4 build; build/runtime verification absent"
+    }
+  ],
+  "runtime_environment": {
+    "gcc": "16.1.1+r12+g301eb08fa2c5-1",
+    "meson": "1.12.1-2",
+    "ninja": "1.13.2-3",
+    "pkgconf": "3.0.11-1",
+    "wlroots": "0.20.2-1"
+  }
+}

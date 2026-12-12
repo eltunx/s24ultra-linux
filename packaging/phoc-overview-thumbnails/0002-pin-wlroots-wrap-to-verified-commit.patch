@@ -1,0 +1,12 @@
+diff --git a/subprojects/wlroots.wrap b/subprojects/wlroots.wrap
+index 0b6d8b5..c4c44c4 100644
+--- a/subprojects/wlroots.wrap
++++ b/subprojects/wlroots.wrap
+@@ -2,7 +2,7 @@
+ directory=wlroots-0.20.x
+ url=https://gitlab.gnome.org/Infrastructure/Mirrors/lorry-mirrors/gitlab_freedesktop_org/wlroots/wlroots.git
+-revision=0.20.2
++revision=d783533489e1f75d6886c2ab5c5960090ef268f8
+ depth=1
+ 
+ # Phoc specific patches

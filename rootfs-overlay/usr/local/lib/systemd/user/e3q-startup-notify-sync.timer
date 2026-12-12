@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+[Unit]
+Description=Periodically reconcile application StartupNotify overrides
+
+[Timer]
+OnUnitActiveSec=5min
+AccuracySec=10s
+Unit=e3q-startup-notify-sync.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,16 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+set -euo pipefail
+
+state_dir=/var/lib/e3q-firstboot
+ready_file="$state_dir/pacman-keyring-ready"
+
+if [[ -e "$ready_file" ]]; then
+    exit 0
+fi
+
+install -d -m 0755 "$state_dir"
+pacman-key --init
+pacman-key --populate archlinux archlinuxarm
+install -m 0644 /dev/null "$ready_file"
+sync -f "$ready_file"

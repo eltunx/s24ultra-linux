@@ -1,0 +1,6 @@
+rm /usr/lib/os-release
+write os-release /usr/lib/os-release
+rm /usr/share/pixmaps/archlinux-logo-text-dark.svg
+rm /usr/share/pixmaps/archlinux-logo-text.svg
+rm /usr/share/pixmaps/archlinux-logo.png
+rm /usr/share/pixmaps/archlinux-logo.svg

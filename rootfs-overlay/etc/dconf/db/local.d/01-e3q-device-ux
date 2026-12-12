@@ -1,0 +1,11 @@
+[org/gnome/desktop/a11y/applications]
+screen-keyboard-enabled=true
+
+[org/gnome/desktop/input-sources]
+sources=[('xkb', 'us'), ('xkb', 'ru')]
+
+[sm/puri/phoc]
+scale-to-fit=false
+
+[sm/puri/phosh/plugins]
+quick-settings=['wifi-hotspot-quick-setting', 'mobile-data-quick-setting', 'dark-mode-quick-setting', 'screenshot-quick-setting', 'night-light-quick-setting', 'scaling-quick-setting']

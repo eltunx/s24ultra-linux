@@ -1,0 +1,217 @@
+diff --git a/meson.build b/meson.build
+index c51cc02..d8ae630 100644
+--- a/meson.build
++++ b/meson.build
+@@ -182,7 +182,7 @@ config_h.set_quoted(
+ )
+ config_h.set_quoted(
+   'MOBILE_SETTINGS_PHOSH_PLUGINS_ICON_DIR',
+-  datadir / 'phosh' / 'plugins' / 'icons',
++  phosh_plugins_dep.get_variable(pkgconfig: 'prefix') / 'share' / 'phosh' / 'plugins' / 'icons',
+ )
+ config_h.set_quoted('MOBILE_SETTINGS_OSK_LAYOUTS', datadir / 'phosh-osk-stevia' / 'layouts.json')
+ config_h.set_quoted(
+diff --git a/src/ms-osk-panel.c b/src/ms-osk-panel.c
+index b222999..3b2c5a7 100644
+--- a/src/ms-osk-panel.c
++++ b/src/ms-osk-panel.c
+@@ -920,22 +920,67 @@ ms_osk_panel_init_pos (MsOskPanel *self)
+ }
+ 
+ 
++static gboolean
++scale_to_percent (GValue *value, GVariant *variant, gpointer user_data)
++{
++  if (!g_variant_is_of_type (variant, G_VARIANT_TYPE_DOUBLE))
++    return FALSE;
++
++  g_value_set_double (value, g_variant_get_double (variant) * 100.0);
++  return TRUE;
++}
++
++
++static GVariant *
++percent_to_scale (const GValue *value,
++                  const GVariantType *expected_type,
++                  gpointer user_data)
++{
++  if (!g_variant_type_equal (expected_type, G_VARIANT_TYPE_DOUBLE))
++    return NULL;
++
++  return g_variant_new_double (g_value_get_double (value) / 100.0);
++}
++
++
+ static void
+ ms_osk_panel_init_squeek (MsOskPanel *self)
+ {
++  g_autoptr (GSettingsSchemaSource) source = g_settings_schema_source_get_default ();
++  g_autoptr (GSettingsSchema) schema = NULL;
++  g_autoptr (GSettings) settings = NULL;
+   gboolean found_key_horizontal;
+   gboolean found_key_vertical;
+ 
+-  found_key_horizontal = ms_schema_bind_property (SQUEEKBOARD_SETTINGS,
+-                                                  SCALE_WHEN_HORIZONTAL_KEY,
+-                                                  G_OBJECT (self->scale_in_horizontal_orientation),
+-                                                  "value", G_SETTINGS_BIND_DEFAULT);
++  schema = g_settings_schema_source_lookup (source, SQUEEKBOARD_SETTINGS, TRUE);
++  if (!schema)
++    return;
++
++  settings = g_settings_new (SQUEEKBOARD_SETTINGS);
++  found_key_horizontal = g_settings_schema_has_key (schema, SCALE_WHEN_HORIZONTAL_KEY);
++  if (found_key_horizontal)
++    g_settings_bind_with_mapping (settings,
++                                  SCALE_WHEN_HORIZONTAL_KEY,
++                                  self->scale_in_horizontal_orientation,
++                                  "value",
++                                  G_SETTINGS_BIND_DEFAULT,
++                                  scale_to_percent,
++                                  percent_to_scale,
++                                  NULL,
++                                  NULL);
+   gtk_widget_set_visible (self->scale_in_horizontal_orientation, found_key_horizontal);
+ 
+-  found_key_vertical = ms_schema_bind_property (SQUEEKBOARD_SETTINGS,
+-                                                SCALE_WHEN_VERTICAL_KEY,
+-                                                G_OBJECT (self->scale_in_vertical_orientation),
+-                                                "value", G_SETTINGS_BIND_DEFAULT);
++  found_key_vertical = g_settings_schema_has_key (schema, SCALE_WHEN_VERTICAL_KEY);
++  if (found_key_vertical)
++    g_settings_bind_with_mapping (settings,
++                                  SCALE_WHEN_VERTICAL_KEY,
++                                  self->scale_in_vertical_orientation,
++                                  "value",
++                                  G_SETTINGS_BIND_DEFAULT,
++                                  scale_to_percent,
++                                  percent_to_scale,
++                                  NULL,
++                                  NULL);
+   gtk_widget_set_visible (self->scale_in_vertical_orientation, found_key_vertical);
+ 
+   gtk_widget_set_visible (self->keyboard_height_prefs, found_key_horizontal | found_key_vertical);
+diff --git a/src/ms-window.c b/src/ms-window.c
+index b05acf2..5ea3526 100644
+--- a/src/ms-window.c
++++ b/src/ms-window.c
+@@ -59,6 +59,21 @@ on_search_entry_activated (GtkSearchEntry *search_entry,
+ }
+ 
+ 
++static void
++on_search_mode_changed (MsWindow *self, GParamSpec *pspec)
++{
++  if (gtk_search_bar_get_search_mode (self->search_bar)) {
++    gtk_editable_set_editable (GTK_EDITABLE (self->search_entry), TRUE);
++    gtk_widget_grab_focus (GTK_WIDGET (self->search_entry));
++    return;
++  }
++
++  gtk_editable_delete_text (GTK_EDITABLE (self->search_entry), 0, -1);
++  gtk_editable_set_editable (GTK_EDITABLE (self->search_entry), FALSE);
++  gtk_window_set_focus (GTK_WINDOW (self), NULL);
++}
++
++
+ static void
+ on_search_activated (GtkWidget *widget, const char *action_name, GVariant *param)
+ {
+@@ -81,10 +96,12 @@ show_content_cb (MsWindow *self)
+   g_settings_set_string (self->settings, "last-panel", panelname);
+ 
+   /* Clear search entry to display all panels again */
+-  if (gtk_search_bar_get_search_mode (self->search_bar)) {
++  if (gtk_search_bar_get_search_mode (self->search_bar))
+     gtk_search_bar_set_search_mode (self->search_bar, FALSE);
+-    gtk_editable_delete_text (GTK_EDITABLE (self->search_entry), 0, -1);
+-  }
++
++  /* The search entry is in the collapsed sidebar. Don't leave its text-input
++   * context active while the settings page itself is being used. */
++  gtk_window_set_focus (GTK_WINDOW (self), NULL);
+ }
+ 
+ 
+@@ -269,6 +286,14 @@ ms_window_init (MsWindow *self)
+ 
+   gtk_widget_init_template (GTK_WIDGET (self));
+ 
++  g_signal_connect_swapped (self->search_bar,
++                            "notify::search-mode-enabled",
++                            G_CALLBACK (on_search_mode_changed),
++                            self);
++
++  /* It should only accept text while the search bar is explicitly open. */
++  gtk_editable_set_editable (GTK_EDITABLE (self->search_entry), FALSE);
++
+   pages = G_LIST_MODEL (adw_view_stack_get_pages (self->stack));
+   enabled_filter = GTK_FILTER (gtk_custom_filter_new (match_enabled_filter, NULL, NULL));
+   self->enabled_pages = G_LIST_MODEL (gtk_filter_list_model_new (pages,
+diff --git a/src/ui/ms-osk-panel.ui b/src/ui/ms-osk-panel.ui
+index db67eb8..5d1ded5 100644
+--- a/src/ui/ms-osk-panel.ui
++++ b/src/ui/ms-osk-panel.ui
+@@ -60,34 +60,52 @@
+                       <object class="AdwSpinRow" id="scale_in_vertical_orientation">
+                         <property name="title" translatable="yes">Keyboard height in portrait mode</property>
+                         <property name="subtitle" translatable="yes">When the screen is taller than wide</property>
+-                        <property name="digits">2</property>
++                        <property name="digits">0</property>
+                         <property name="visible">False</property>
+                         <property name="numeric">1</property>
+                         <property name="adjustment">
+                           <object class="GtkAdjustment">
+-                            <property name="lower">0.50</property>
+-                            <property name="upper">2.00</property>
+-                            <property name="page-increment">0.10</property>
+-                            <property name="step-increment">0.01</property>
++                            <property name="lower">50</property>
++                            <property name="upper">200</property>
++                            <property name="page-increment">10</property>
++                            <property name="step-increment">1</property>
+                           </object>
+                         </property>
++                        <child type="suffix">
++                          <object class="GtkLabel">
++                            <property name="label">%</property>
++                            <property name="valign">center</property>
++                            <style>
++                              <class name="dim-label"/>
++                            </style>
++                          </object>
++                        </child>
+                       </object>
+                     </child>
+                     <child>
+                       <object class="AdwSpinRow" id="scale_in_horizontal_orientation">
+                         <property name="title" translatable="yes">Keyboard height in landscape mode</property>
+                         <property name="subtitle" translatable="yes">When the screen is wider than tall</property>
+-                        <property name="digits">2</property>
++                        <property name="digits">0</property>
+                         <property name="visible">False</property>
+                         <property name="numeric">1</property>
+                         <property name="adjustment">
+                           <object class="GtkAdjustment">
+-                            <property name="lower">0.50</property>
+-                            <property name="upper">2.00</property>
+-                            <property name="page-increment">0.10</property>
+-                            <property name="step-increment">0.01</property>
++                            <property name="lower">50</property>
++                            <property name="upper">200</property>
++                            <property name="page-increment">10</property>
++                            <property name="step-increment">1</property>
+                           </object>
+                         </property>
++                        <child type="suffix">
++                          <object class="GtkLabel">
++                            <property name="label">%</property>
++                            <property name="valign">center</property>
++                            <style>
++                              <class name="dim-label"/>
++                            </style>
++                          </object>
++                        </child>
+                       </object>
+                     </child>
+                   </object>

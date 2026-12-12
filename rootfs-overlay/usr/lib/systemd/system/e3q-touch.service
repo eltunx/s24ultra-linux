@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0-only
+[Unit]
+Description=Load and start the known-good S3916 touchscreen
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/e3q-touch-start
+ExecStop=/usr/local/libexec/e3q-touch-stop
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

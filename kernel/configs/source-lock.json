@@ -1,0 +1,161 @@
+{
+  "kernel_companion": {
+    "staging_path": "../s24ultra-linux-kernel",
+    "repository_name_proposal": "s24ultra-linux-kernel",
+    "source_commit": "4aa0a69b022bd5246e47f1ca8e1a64df6d0d0f76",
+    "source_tree": "94d443ddd6620f2b697aea6d129e7be2017d02bd",
+    "tested_source_commit": "6a216fd007166a3e0424ee74eefdfea629249984",
+    "tested_source_tree": "3b8777313ed8140b2886c33e040b93c9b47e6703",
+    "tested_boot_sha256": "8ecdcffd924975d3ceb4fb9278ff371afbfacc0ac7c40ab1f96f9c6df99d0e79",
+    "tested_boot_source_main_commit": "25bec84ca0cc86a8b759192f3ce7190f1bb0a752",
+    "tested_boot_evidence": "docs/evidence/usb-cdc-repeatability-20261127.md"
+  },
+  "kernel_version": "7.2.0",
+  "kernel_origin": {
+    "kind": "documented full source snapshot",
+    "retained_source_commit": "c4a7ca15b6ad047f499861ce798b809e638b9160",
+    "retained_source_tree": "e669c38934cbd51660c46f5d1fae23fc85d94f47",
+    "verified_upstream_base": false
+  },
+  "build_arch": "arm64",
+  "compiler_family": "LLVM",
+  "toolchain": {
+    "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "linker": "Ubuntu LLD 18.1.3 (compatible with GNU linkers)",
+    "cross_compiler": "aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "llvm_strip_binary_sha256": "76638bb89898a6d51c7c2c6ca2ac89bc23c38f74a4124f51e56805204de1d604",
+    "llvm_strip_version": "llvm-strip, compatible with GNU strip",
+    "gzip_version": "gzip 1.12",
+    "gzip_binary_sha256": "1c1a57a660e7b675923730961f496e6429767e416913cb97258816a650d67eca",
+    "kmod_version": "kmod version 31",
+    "kmod_binary_sha256": "73488f3014abe1978f17072faf6408901d6489ebb4bb59ffce6fb4f1a77b3eaf"
+  },
+  "busybox": {
+    "version": "1.38.0",
+    "url": "https://busybox.net/downloads/busybox-1.38.0.tar.bz2",
+    "archive_sha256": "34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2",
+    "source_tree_sha256": "413287c9f2f5227aef38eb50a0ebd2b0f199b14caf9a8bf6456d0719d564f1f8"
+  },
+  "external_modules": {
+    "e3q_s3916_report_input": {
+      "source_path": "kernel/external/e3q-s3916",
+      "license": "GPL-2.0-only",
+      "provenance": "Project-developed S3916 SPI/GENI input integration from the R7A-to-R7F/T3/T4/T5 research chain, with the current release adding bounded recovery for transient SPI -ETIMEDOUT/-EIO. The report parser adapts Samsung GPL-2 SEC coordinate fields and TouchComm bit extraction; Samsung copyright and exact pinned-source hashes are retained in the parser header, third_party_derived_sources, and docs/evidence/s3916-source-provenance-20261127.md. The original named author and Git commit were not preserved. The rootfs overlay supplies a rate-limited module-reload fallback for a terminal worker; the GENI/GPI timeout origin remains unproven.",
+      "files": {
+        "Makefile": "6b2859f1aee10b33bcca39de6feb57d458c16fc9523c2f933c70d99d5ce18a61",
+        "e3q_s3916_report_input.c": "3069f3a6c64a08e2be64ffac2ba065fb2a412089b9f4934e7548e4ec709df6a5",
+        "e3q_s3916_report_parser.h": "711a4cb3edfed803f6465115c42ce89fbe4630cf21571df748dd7571bd64bab0"
+      },
+      "local_changes": [
+        "Move e3q_status_show hexadecimal formatting buffers to a kzalloc-backed structure; avoid a 2688-byte kernel stack frame.",
+        "Retry -ETIMEDOUT/-EIO after cleanup and S3916 rail power-down; capped 1-to-30 second exponential delay; expose recovery attempt/success/streak and last transport errno in sysfs."
+      ],
+      "recovered_t5_source_sha256": {
+        "Makefile": "6b2859f1aee10b33bcca39de6feb57d458c16fc9523c2f933c70d99d5ce18a61",
+        "e3q_s3916_report_input.c": "4c9379b6eef36cdd04793a2580b8d5e6bd2aee0d381ebb651ac66b9c77f7a2ca",
+        "e3q_s3916_report_parser.h": "0acaeb102059d7709b7efcf5166caddf6d1bf2952288920af4aaf642af336163"
+      },
+      "third_party_derived_sources": {
+        "e3q_s3916_report_parser.h": {
+          "relationship": "Adaptation of Samsung SEC coordinate field layout and TouchComm bit/chunk extraction ordering; not a verbatim copy. Project adds explicit byte masks and fail-closed bounds/record validation.",
+          "license": "GPL-2.0-only",
+          "copyright": "Copyright (C) 2022 Samsung Electronics Co., Ltd.",
+          "release_file_sha256": "711a4cb3edfed803f6465115c42ce89fbe4630cf21571df748dd7571bd64bab0",
+          "source_repository": "https://github.com/samsung-sm8650/opensource",
+          "source_repository_status": "Public community mirror of a Samsung SM8650 OSS source snapshot; not represented as Samsung-operated GitHub.",
+          "source_commit": "6be2ff6f6c271b2ffd3295a572439a16c6c513d8",
+          "source_tree": "e948bd262483dbcf905b554c8296800056c07cc8",
+          "source_files": {
+            "kernel_platform/msm-kernel/drivers/input/sec_input/synaptics/synaptics_reg.h": "0156fd6003a37c2eb8d417921d7ca76fbfe8bd81fa9d00fbcb91ab7a53a414aa",
+            "kernel_platform/msm-kernel/drivers/input/sec_input/synaptics/synaptics_dev.h": "4397ef99c6e67f4e1281fa674cd82fe1d23814057c42834bc2561f30ce1fe141",
+            "kernel_platform/msm-kernel/drivers/input/sec_input/synaptics/synaptics_interrupt.c": "1b6f80159a8ca143eeb87876ef002c04bd9e62f09afd6f8bcbedcbdb42dee541",
+            "kernel_platform/msm-kernel/drivers/input/sec_input/sec_input.h": "b25b299397d53213bb08b700b5888eb4d0b389ce3045c06a25761f04a0ae1547",
+            "kernel_platform/msm-kernel/drivers/input/sec_input/sec_input.c": "a276aad60aa018f4aeab769c044b40eb2430709f86ec6718ab740fc7b78d46ea"
+          }
+        }
+      }
+    }
+  },
+  "android_tools": {
+    "mkbootimg_repository": "https://android.googlesource.com/platform/system/tools/mkbootimg",
+    "mkbootimg_commit": "d2bb0af5ba6d3198a3e99529c97eda1be0b5a093",
+    "avb_repository": "https://android.googlesource.com/platform/external/avb",
+    "avb_commit": "3328b7b60ae384e1a92f44d7e6f3ac021c2b05be",
+    "files": {
+      "mkbootimg/mkbootimg.py": "37d84b3d162e0bc62e36c1f4e1c63c85ea0caa9f29be023eb2f8efe006ad948c",
+      "mkbootimg/unpack_bootimg.py": "a9d260978a63bd06a24b6347e7dee8a28ff96639793caea15dff6aa491316308",
+      "avb/avbtool.py": "5698656733ef5077d62ee30395b5ad34295a0f170fb1ba570026c760ead83782"
+    }
+  },
+  "firmware_policy": "No firmware blobs in source or default kernel config. Optional user-provided files are copied from an allowlist into initramfs.",
+  "initramfs_modules_sha256": "ed7a2edfc9f07d7116ed54b3c5e27ad5a7519132f7189333623bae20348325b4",
+  "release_state": {
+    "latest_physically_tested_boot_sha256": "8ecdcffd924975d3ceb4fb9278ff371afbfacc0ac7c40ab1f96f9c6df99d0e79",
+    "latest_physically_tested_boot_main_commit": "25bec84ca0cc86a8b759192f3ce7190f1bb0a752",
+    "latest_physically_tested_boot_kernel_commit": "6a216fd007166a3e0424ee74eefdfea629249984",
+    "owner_reported_initial_clean_rootfs_sha256": "5f7917b7acddf15f9779ffa3ebdb95abbb18abb6f49ff93694f296867ad8e47f",
+    "later_local_s3916_rootfs_sha256": "0911cee5865559b2cc6e00a54e4bb9cc3e29402984b2727bcc2589483087aacb",
+    "later_local_cdc_rootfs_sha256": "2f3cd0eb25f16c8b8866fadff3ea5c1ba57001eae37b9448496219189867a6ae",
+    "later_local_rootfs_candidates_copied_wholesale_to_phone": false,
+    "device_rootfs_hash_readback_available": false,
+    "rootfs_overlay_revision": "stable-post-clean-rootfs",
+    "rootfs_overlay_manifest": "manifests/rootfs-overlay-v2.json",
+    "built_in_speaker_support": "not claimed; excluded from this release baseline",
+    "initial_deployment_boot_sha256": "9c10ab427c258b951a08af54f1493aac2c06b65255a4a1de0dd8e0001fcb61af",
+    "initial_deployment_evidence": "project-owner report; BOOT reached Phosh; no device-side hash readback",
+    "final_local_rootfs_sha256": "f8de5c2b31aee84b616f28624a2cac547e58de633102249346c21bdebd6a31d7",
+    "final_local_rootfs_size_bytes": 17179869184,
+    "final_local_rootfs_hash_readback_from_device": false,
+    "final_local_rootfs_image_included": false,
+    "latest_physically_tested_boot_source_main_commit": "25bec84ca0cc86a8b759192f3ce7190f1bb0a752",
+    "latest_physically_tested_boot_source_kernel_commit": "6a216fd007166a3e0424ee74eefdfea629249984",
+    "latest_boot_is_not_rebuilt_from_final_release_commits": true,
+    "stable_userspace": {
+      "phoc": "0.59.0-4",
+      "phosh": "0.57.0-2",
+      "gnome-control-center": "51.1-1",
+      "squeekboard_upstream": "1.43.1",
+      "squeekboard_custom_binary_sha256": "93fee10fa9315054312586013e5ab8bd54bf44eec77048b904e66b51c3bcea7f",
+      "default_phoc_scale_percent": 250,
+      "pacman_ignored_packages": [
+        "gnome-control-center",
+        "phoc",
+        "phosh"
+      ],
+      "startup_notify_sync": "service+path+five-minute timer enabled for e3q"
+    }
+  },
+  "firmware_allowlist_sha256": "9505d0b5b9c02f9f390df162604de8ad5f49431fe90363f01736c912c3071c13",
+  "rootfs_overlay_manifest_sha256": "8aa642debff32914dbce6aa089e6d6fb019efe6b1cf614aa9b49cef5a985645a",
+  "release_components": {
+    "phoc": {
+      "version": "0.59.0-4",
+      "recipe": "packaging/phoc-overview-thumbnails/PKGBUILD",
+      "source_lock": "packaging/phoc-overview-thumbnails/sources-lock.json",
+      "source_lock_sha256": "fdb2730033c5e33195f40ef35a4b5d2f5a499a6eace33dbc351bc1e7b196c61f",
+      "verified_patch_set": [
+        "0001-phoc-allocate-thumbnails-on-render-node.patch"
+      ]
+    },
+    "squeekboard": {
+      "version": "1.43.1",
+      "recipe": "packaging/squeekboard-e3q/PKGBUILD",
+      "source_lock": "packaging/squeekboard-e3q/sources-lock.json",
+      "source_lock_sha256": "06795caabeb540bd86f0a03cc328358295e58a243f94a0a154aba1dcc9f2173b",
+      "patches": 3,
+      "binary_included": false
+    },
+    "startup_notify": {
+      "source": "rootfs-overlay/usr/local/libexec/e3q-startup-notify-sync",
+      "service": "rootfs-overlay/usr/local/lib/systemd/user/e3q-startup-notify-sync.service",
+      "path_unit": "rootfs-overlay/usr/local/lib/systemd/user/e3q-startup-notify-sync.path",
+      "timer": "rootfs-overlay/usr/local/lib/systemd/user/e3q-startup-notify-sync.timer",
+      "activation_helper": "scripts/enable-startup-notify-user-units.py"
+    },
+    "local_image_only_held_components": {
+      "phosh": "0.57.0-2",
+      "gnome-control-center": "51.1-1",
+      "bridge": "source/provenance unresolved; excluded"
+    }
+  }
+}

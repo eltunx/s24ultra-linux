@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0-only
+[Unit]
+Description=Recover the S3916 touchscreen if its worker terminates
+After=e3q-touch.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/e3q-touch-recover
+TimeoutStartSec=45s

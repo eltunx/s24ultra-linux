@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-2.0-only
+[Unit]
+Description=Load Qualcomm WCN7850 Wi-Fi modules
+After=systemd-modules-load.service
+Before=network-pre.target NetworkManager.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/modprobe pci_pwrctrl_pwrseq
+ExecStart=/usr/bin/modprobe phy_qcom_qmp_pcie
+ExecStart=/usr/bin/modprobe qrtr_mhi
+ExecStart=/usr/bin/modprobe ath12k_wifi7
+
+[Install]
+WantedBy=multi-user.target

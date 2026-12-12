@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-2.0-only
+[Unit]
+Description=Initialize the local Arch Linux ARM package keyring on first boot
+ConditionPathExists=!/var/lib/e3q-firstboot/pacman-keyring-ready
+After=local-fs.target
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/e3q-pacman-keyring-init
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

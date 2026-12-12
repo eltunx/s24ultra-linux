@@ -1,0 +1,86 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-2.0-only
+"""Stage the tested Adreno firmware from a single-slot Android LP vendor extent."""
+import hashlib, os, stat, struct, subprocess as sp, tempfile, time
+from pathlib import Path
+
+SUPER = "/dev/disk/by-partlabel/super"
+OUT = Path("/run/e3q-zap/gen70900_zap.mbn")
+SHA = "0f2c14559639f0f9e41e5627493c53156e498f19edc5f8b49d809e9316372b36"
+
+def check(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+def digest(data):
+    return hashlib.sha256(data).digest()
+
+def vendor(read, size):
+    g = read(4096, 52)
+    check(len(g) == 52 and g == read(8192, 52), "LP geometry mismatch")
+    magic, length, checksum, span, count, block = struct.unpack("<II32sIII", g)
+    check((magic,length,count,block) == (0x616c4467,52,2,4096) and
+          4096 <= span <= 1048576 and span % 4096 == 0, "unsupported LP geometry")
+    check(digest(g[:8]+bytes(32)+g[40:]) == checksum, "LP geometry checksum")
+    # Samsung non-A/B, primary metadata slot 0 only. Never guess a slot.
+    buf = read(12288, span)
+    magic, major, minor, hs = struct.unpack_from("<IHHI",buf)
+    check((magic,major,minor,hs)==(0x414c5030,10,0,128), "unsupported LP version")
+    check(digest(buf[:12]+bytes(32)+buf[44:hs])==buf[12:44], "LP header checksum")
+    ts = struct.unpack_from("<I",buf,44)[0]
+    tab = buf[hs:hs+ts]
+    check(len(tab)==ts and digest(tab)==buf[48:80], "LP tables checksum")
+    check(read(12288+count*span,hs+ts)==buf[:hs+ts], "LP backup differs")
+    def rows(index,fmt):
+        off,n,stride=struct.unpack_from("<III",buf,80+12*index)
+        check(n and stride==struct.calcsize(fmt) and off+n*stride<=ts, "LP table bounds")
+        return list(struct.iter_unpack(fmt,tab[off:off+n*stride]))
+    parts=rows(0,"<36sIIII")
+    ext=rows(1,"<QIQI")
+    dev,=rows(3,"<QIIQ36sI")
+    check(dev[4].rstrip(b"\0")==b"super" and dev[3]==size and dev[5]==0, "super mapping")
+    part,=[p for p in parts if p[0].rstrip(b"\0")==b"vendor"]
+    check(part[1] in (0,1) and part[3]==1 and part[2]<len(ext), "unsupported vendor layout")
+    sectors,kind,start,source=ext[part[2]]
+    check(kind==source==0 and start>=dev[0] and sectors>8 and
+          (start+sectors)*512<=size, "invalid vendor extent")
+    check(read(start*512+1080,2)==b"\x53\xef", "vendor is not ext4")
+    return start*512,sectors*512
+
+def validate(blob):
+    check(len(blob)==12088 and digest(blob).hex()==SHA,"unrecognized Samsung ZAP")
+
+def run(*args):
+    return sp.check_output(args,timeout=6)
+
+def main():
+    for _ in range(60):
+        if os.path.exists(SUPER): break
+        time.sleep(.1)
+    fd=os.open(SUPER,os.O_RDONLY|os.O_CLOEXEC)
+    try:
+        check(stat.S_ISBLK(os.fstat(fd).st_mode),"expected super block device")
+        off,size=vendor(lambda pos,n:os.pread(fd,n,pos),os.lseek(fd,0,os.SEEK_END))
+        node=os.path.realpath(SUPER)
+        check(os.stat(node).st_rdev==os.fstat(fd).st_rdev,"device changed")
+        loop=run("/usr/bin/losetup","--read-only","--find","--show","--offset",str(off),
+                 "--sizelimit",str(size),node).decode().strip()
+        try:
+            check(run("/usr/bin/blockdev","--getro",loop).strip()==b"1","loop not read-only")
+            cmd=["/usr/bin/debugfs","-R"]
+            info=run(*cmd,"stat /firmware/gen70900_zap.mbn",loop)
+            check(b"Type: regular" in info and b"Size: 12088\n" in info,"ZAP type or size")
+            blob=run(*cmd,"cat /firmware/gen70900_zap.mbn",loop)
+            validate(blob)
+        finally:
+            run("/usr/bin/losetup","-d",loop)
+    finally:
+        os.close(fd)
+    with tempfile.NamedTemporaryFile(dir=OUT.parent,delete=False) as f:
+        f.write(blob)
+        os.fchmod(f.fileno(),0o644)
+    os.replace(f.name,OUT)
+    print("Samsung ZAP ready from read-only vendor ext4, sha256="+SHA)
+
+if __name__=="__main__":
+    main()

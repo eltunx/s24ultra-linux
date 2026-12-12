@@ -1,0 +1,69 @@
+# CPIO target path<TAB>exact path below modules_install/lib/modules/<kernelrelease>
+# The map is pinned by kernel/configs/source-lock.json.
+# The three CS35L43-only modules are excluded: this kernel snapshot has no reviewed source for them.
+dp/aux-bridge.ko kernel/drivers/gpu/drm/bridge/aux-bridge.ko
+dp/aux-hpd-bridge.ko kernel/drivers/gpu/drm/bridge/aux-hpd-bridge.ko
+dp/pdr_interface.ko kernel/drivers/soc/qcom/pdr_interface.ko
+dp/phy-qcom-qmp-combo.ko kernel/drivers/phy/qualcomm/phy-qcom-qmp-combo.ko
+dp/pmic_glink.ko kernel/drivers/soc/qcom/pmic_glink.ko
+dp/pmic_glink_altmode.ko kernel/drivers/soc/qcom/pmic_glink_altmode.ko
+dp/qcom_common.ko kernel/drivers/remoteproc/qcom_common.ko
+dp/qcom_pd_mapper.ko kernel/drivers/soc/qcom/qcom_pd_mapper.ko
+dp/qcom_glink_smem.ko kernel/drivers/rpmsg/qcom_glink_smem.ko
+dp/qcom_pdr_msg.ko kernel/drivers/soc/qcom/qcom_pdr_msg.ko
+dp/qcom_pil_info.ko kernel/drivers/remoteproc/qcom_pil_info.ko
+dp/qcom_q6v5.ko kernel/drivers/remoteproc/qcom_q6v5.ko
+dp/qcom_q6v5_adsp.ko kernel/drivers/remoteproc/qcom_q6v5_adsp.ko
+dp/qcom_q6v5_pas.ko kernel/drivers/remoteproc/qcom_q6v5_pas.ko
+dp/qcom_sysmon.ko kernel/drivers/remoteproc/qcom_sysmon.ko
+dp/qmi_helpers.ko kernel/drivers/soc/qcom/qmi_helpers.ko
+dp/qrtr-smd.ko kernel/net/qrtr/qrtr-smd.ko
+dp/qrtr.ko kernel/net/qrtr/qrtr.ko
+dp/typec_displayport.ko kernel/drivers/usb/typec/altmodes/typec_displayport.ko
+dp/typec_ucsi.ko kernel/drivers/usb/typec/ucsi/typec_ucsi.ko
+dp/ucsi_glink.ko kernel/drivers/usb/typec/ucsi/ucsi_glink.ko
+e3q-audio/apr.ko kernel/drivers/soc/qcom/apr.ko
+e3q-audio/q6adm.ko kernel/sound/soc/qcom/qdsp6/q6adm.ko
+e3q-audio/q6afe.ko kernel/sound/soc/qcom/qdsp6/q6afe.ko
+e3q-audio/q6apm-dai.ko kernel/sound/soc/qcom/qdsp6/q6apm-dai.ko
+e3q-audio/q6apm-lpass-dais.ko kernel/sound/soc/qcom/qdsp6/q6apm-lpass-dais.ko
+e3q-audio/q6core.ko kernel/sound/soc/qcom/qdsp6/q6core.ko
+e3q-audio/q6prm-clocks.ko kernel/sound/soc/qcom/qdsp6/q6prm-clocks.ko
+e3q-audio/q6prm.ko kernel/sound/soc/qcom/qdsp6/q6prm.ko
+e3q-audio/q6routing.ko kernel/sound/soc/qcom/qdsp6/q6routing.ko
+e3q-audio/snd-compress.ko kernel/sound/core/snd-compress.ko
+e3q-audio/snd-pcm-dmaengine.ko kernel/sound/core/snd-pcm-dmaengine.ko
+e3q-audio/snd-pcm.ko kernel/sound/core/snd-pcm.ko
+e3q-audio/snd-q6apm.ko kernel/sound/soc/qcom/qdsp6/snd-q6apm.ko
+e3q-audio/snd-q6dsp-common.ko kernel/sound/soc/qcom/qdsp6/snd-q6dsp-common.ko
+e3q-audio/snd-soc-core.ko kernel/sound/soc/snd-soc-core.ko
+e3q-audio/snd-soc-qcom-common.ko kernel/sound/soc/qcom/snd-soc-qcom-common.ko
+e3q-audio/snd-soc-qcom-sdw.ko kernel/sound/soc/qcom/snd-soc-qcom-sdw.ko
+e3q-audio/snd-soc-sc8280xp.ko kernel/sound/soc/qcom/snd-soc-sc8280xp.ko
+e3q-audio/snd-timer.ko kernel/sound/core/snd-timer.ko
+e3q-audio/snd.ko kernel/sound/core/snd.ko
+e3q-audio/soundcore.ko kernel/sound/soundcore.ko
+e3q-audio/soundwire-bus.ko kernel/drivers/soundwire/soundwire-bus.ko
+e3q-bt/bluetooth.ko kernel/net/bluetooth/bluetooth.ko
+e3q-bt/btbcm.ko kernel/drivers/bluetooth/btbcm.ko
+e3q-bt/btqca.ko kernel/drivers/bluetooth/btqca.ko
+e3q-bt/ecc.ko kernel/crypto/ecc.ko
+e3q-bt/ecdh_generic.ko kernel/crypto/ecdh_generic.ko
+e3q-bt/hci_uart.ko kernel/drivers/bluetooth/hci_uart.ko
+e3q-bt/kpp.ko kernel/crypto/kpp.ko
+e3q-bt/rfkill.ko kernel/net/rfkill/rfkill.ko
+e3q-touch/spi-geni-qcom.ko kernel/drivers/spi/spi-geni-qcom.ko
+e3q-touch/e3q_s3916_report_input.ko extra/e3q/e3q_s3916_report_input.ko
+f2fs.ko kernel/fs/f2fs/f2fs.ko
+overlay.ko kernel/fs/overlayfs/overlay.ko
+phy-qcom-qmp-ufs.ko kernel/drivers/phy/qualcomm/phy-qcom-qmp-ufs.ko
+ufs-qcom.ko kernel/drivers/ufs/host/ufs-qcom.ko
+
+# WCN7850: load the PCIe, power-sequence, and QRTR-over-MHI support before Wi-Fi.
+wifi/phy-qcom-qmp-pcie.ko kernel/drivers/phy/qualcomm/phy-qcom-qmp-pcie.ko
+wifi/pci-pwrctrl-pwrseq.ko kernel/drivers/pci/pwrctrl/pci-pwrctrl-pwrseq.ko
+wifi/qrtr-mhi.ko kernel/net/qrtr/qrtr-mhi.ko
+wifi/ath12k_wifi7.ko kernel/drivers/net/wireless/ath/ath12k/wifi7/ath12k_wifi7.ko
+
+# MAX77775 gauge and charger status, read through the MFD's read-only regmaps.
+power/max77775-battery-ro.ko kernel/drivers/power/supply/max77775-battery-ro.ko
