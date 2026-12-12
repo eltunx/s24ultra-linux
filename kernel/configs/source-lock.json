@@ -90,23 +90,20 @@
   "firmware_policy": "No firmware blobs in source or default kernel config. Optional user-provided files are copied from an allowlist into initramfs.",
   "initramfs_modules_sha256": "ed7a2edfc9f07d7116ed54b3c5e27ad5a7519132f7189333623bae20348325b4",
   "release_state": {
+    "tag": "v0.1.0-alpha.2",
+    "rootfs": {
+      "manifest": "manifests/alpha2.sha256",
+      "ext4_sha256": "2cf87bbe1dd68c5e1febb03077ff3a415e9e3b1be0fcd52001329f062200f2b2",
+      "ext4_size_bytes": 17179869184,
+      "ext4_zst_sha256": "9f93c2f6d94758fedfab5067ca030010f207a008ed0df0466a41e7edbe95130c",
+      "device_sha256_matched_before_first_boot": true
+    },
     "latest_physically_tested_boot_sha256": "8ecdcffd924975d3ceb4fb9278ff371afbfacc0ac7c40ab1f96f9c6df99d0e79",
     "latest_physically_tested_boot_main_commit": "25bec84ca0cc86a8b759192f3ce7190f1bb0a752",
     "latest_physically_tested_boot_kernel_commit": "6a216fd007166a3e0424ee74eefdfea629249984",
-    "owner_reported_initial_clean_rootfs_sha256": "5f7917b7acddf15f9779ffa3ebdb95abbb18abb6f49ff93694f296867ad8e47f",
-    "later_local_s3916_rootfs_sha256": "0911cee5865559b2cc6e00a54e4bb9cc3e29402984b2727bcc2589483087aacb",
-    "later_local_cdc_rootfs_sha256": "2f3cd0eb25f16c8b8866fadff3ea5c1ba57001eae37b9448496219189867a6ae",
-    "later_local_rootfs_candidates_copied_wholesale_to_phone": false,
-    "device_rootfs_hash_readback_available": false,
     "rootfs_overlay_revision": "stable-post-clean-rootfs",
     "rootfs_overlay_manifest": "manifests/rootfs-overlay-v2.json",
     "built_in_speaker_support": "not claimed; excluded from this release baseline",
-    "initial_deployment_boot_sha256": "9c10ab427c258b951a08af54f1493aac2c06b65255a4a1de0dd8e0001fcb61af",
-    "initial_deployment_evidence": "project-owner report; BOOT reached Phosh; no device-side hash readback",
-    "final_local_rootfs_sha256": "f8de5c2b31aee84b616f28624a2cac547e58de633102249346c21bdebd6a31d7",
-    "final_local_rootfs_size_bytes": 17179869184,
-    "final_local_rootfs_hash_readback_from_device": false,
-    "final_local_rootfs_image_included": false,
     "latest_physically_tested_boot_source_main_commit": "25bec84ca0cc86a8b759192f3ce7190f1bb0a752",
     "latest_physically_tested_boot_source_kernel_commit": "6a216fd007166a3e0424ee74eefdfea629249984",
     "latest_boot_is_not_rebuilt_from_final_release_commits": true,
@@ -152,10 +149,31 @@
       "timer": "rootfs-overlay/usr/local/lib/systemd/user/e3q-startup-notify-sync.timer",
       "activation_helper": "scripts/enable-startup-notify-user-units.py"
     },
-    "local_image_only_held_components": {
-      "phosh": "0.57.0-2",
-      "gnome-control-center": "51.1-1",
-      "bridge": "source/provenance unresolved; excluded"
+    "bridge": {
+      "source": "packaging/bridge",
+      "build_script": "packaging/bridge/build.sh",
+      "original_checksums": "packaging/bridge/original.sha256",
+      "provenance": "Recovered sources passed host checks. Alpha 2 retains the tested library. The rebuilt library differs in SHA-256."
+    }
+  },
+  "history": {
+    "pre_alpha2_local_builds": {
+      "owner_reported_initial_clean_rootfs_sha256": "5f7917b7acddf15f9779ffa3ebdb95abbb18abb6f49ff93694f296867ad8e47f",
+      "later_local_s3916_rootfs_sha256": "0911cee5865559b2cc6e00a54e4bb9cc3e29402984b2727bcc2589483087aacb",
+      "later_local_cdc_rootfs_sha256": "2f3cd0eb25f16c8b8866fadff3ea5c1ba57001eae37b9448496219189867a6ae",
+      "later_local_rootfs_candidates_copied_wholesale_to_phone": false,
+      "device_rootfs_hash_readback_available": false,
+      "initial_deployment_boot_sha256": "9c10ab427c258b951a08af54f1493aac2c06b65255a4a1de0dd8e0001fcb61af",
+      "initial_deployment_evidence": "project-owner report; BOOT reached Phosh; no device-side hash readback",
+      "final_local_rootfs_sha256": "f8de5c2b31aee84b616f28624a2cac547e58de633102249346c21bdebd6a31d7",
+      "final_local_rootfs_size_bytes": 17179869184,
+      "final_local_rootfs_hash_readback_from_device": false,
+      "final_local_rootfs_image_included": false,
+      "local_image_only_held_components": {
+        "phosh": "0.57.0-2",
+        "gnome-control-center": "51.1-1",
+        "bridge": "source/provenance unresolved; excluded"
+      }
     }
   }
 }
