@@ -5,6 +5,11 @@ Linux 7.2 boots directly on the **SM-S928B** (`e3q`, Snapdragon 8 Gen 3 / SM8650
 
 [Install Linux](docs/INSTALLATION.md) · [Download alpha 2](https://github.com/eltunx/s24ultra-linux/releases/tag/v0.1.0-alpha.2) · [Return to Android](docs/INSTALLATION.md#8-return-to-android) · [Video demo](https://www.reddit.com/r/mobilelinux/comments/1xpo6fr/)
 
+<p align="center">
+  <a href="media/photos/e3q-phosh-fastfetch.jpg"><img src="media/photos/e3q-phosh-fastfetch.jpg" width="280" alt="Fastfetch in GNOME Console with the on-screen keyboard open on a Galaxy S24 Ultra"></a><br>
+  <em>Arch Linux ARM with Phosh on an early development build.</em>
+</p>
+
 ## Before you install
 
 Alpha 2 was tested on **SM-S928B with S928BXXU5DZDP**. It needs an unlocked bootloader, root access in Android and unencrypted F2FS userdata. Preparing the phone can erase all internal storage. Linux reads GPU firmware from the installed Android system.
