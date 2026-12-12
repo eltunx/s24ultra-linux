@@ -10,7 +10,7 @@
 | Internal display | **Working (with workaround)** | DRM/KMS drives the 1440×3120, 120 Hz DSI panel. Phosh uses two-plane hatch compensation to hide the visible stripes. Single-plane scanout, brightness control, and display power cycling remain incomplete. |
 | S3916 T5 touchscreen | **Working** | Linux multitouch input works. Bounded driver retries and a systemd recovery timer can restore the report worker without rebooting. The underlying SPI/GPI timeout is not fixed. |
 | Adreno 750 GPU | **Working** | Mesa Freedreno provides OpenGL ES; Turnip provides Vulkan. Both have run on the phone. |
-| Wi-Fi WCN7850 | **Working** | Association, IPv4 networking, ping, and DNS work with separately supplied firmware. |
+| Wi-Fi WCN7850 | **Working** | Association, IPv4 networking, ping, and DNS work. The Alpha 2 rootfs includes the [Wi-Fi firmware](FIRMWARE.md). |
 | Bluetooth | **Working** | A2DP playback through Bluetooth headphones and a speaker works. |
 | USB gadget / CDC ACM | **Working** | systemd `serial-getty@ttyGS0.service` provides repeatable login and returns to a fresh prompt after logout. |
 | Battery monitoring | **Working** | MAX77775 reports battery presence, capacity, voltage, status, and USB input presence. |

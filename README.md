@@ -32,6 +32,7 @@ Switching systems means flashing the BOOT partition. Keep your own Android BOOT 
 | USB serial | **Working** | CDC ACM provides a login prompt after each logout. |
 | Battery monitoring | **Working** | MAX77775 reports charge level, voltage, battery status and USB power. |
 | Charging | **Working** | The battery charges over USB while Linux runs. |
+| Shutdown & reboot | **Working** | Linux can power off, restart or reboot into Download Mode. |
 | Built-in speakers | **Not working** | The Qualcomm DSP and CS35L43 amplifiers still need a working playback route. |
 | USB-C DisplayPort | **Implemented, not tested** | Driver and device tree support is in place. |
 | Other hardware | **Not supported** | Cameras, cellular, NFC, S Pen, fingerprint reader, sensors, haptics, etc. |
